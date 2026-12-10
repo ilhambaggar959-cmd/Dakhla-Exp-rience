@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dakhla · Parcours des saveurs de la mer</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:'Segoe UI',system-ui,Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#0b5d86 0%,#0e86a8 55%,#38b6c8 100%);background-attachment:fixed;color:#0e3c5a}
+#bg,#fx{position:fixed;inset:0;pointer-events:none}#fx{z-index:60}#bg{z-index:0}
+#app{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:10px 12px 120px}
+#hdr{background:#0a4766;border:2px solid #eeaa2a;border-radius:16px;color:#fff;padding:8px 12px;margin-bottom:10px;position:relative}
+#hdr.cache{display:none}
+.hl{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#statut{font-size:13px;opacity:.9;flex:1}
+#score{font-weight:700;font-size:16px;color:#ffd764;white-space:nowrap;transition:color .2s}#score.monte{color:#fff}
+.hl2{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+#perles{display:flex;gap:6px;background:#6f879b;padding:5px 9px;border-radius:14px}
+.pl{width:16px;height:16px;border-radius:50%;border:2px solid #cfe3ee;background:transparent}
+.pl.on{background:radial-gradient(circle at 35% 30%,#fff,#e6d7f5 60%,#b9a2d9);border-color:#fff;box-shadow:0 0 8px #ffe08a}
+.ic{background:#124e6f;color:#fff;border:1px solid #4b94b8;border-radius:10px;min-width:36px;height:34px;font-size:15px;cursor:pointer;margin-inline-start:6px}
+.flotte{position:absolute;inset-inline-end:14px;top:4px;color:#fff;font-weight:700;animation:fl 1s forwards}
+@keyframes fl{to{transform:translateY(-26px);opacity:0}}
+.carte{background:linear-gradient(180deg,#fff,#e4f3fa);border:3px solid #eeaa2a;border-radius:18px;padding:16px;box-shadow:0 8px 24px rgba(0,40,70,.3)}
+.carte h1{margin:4px 0;font-size:24px}.carte h2{margin:4px 0 8px;font-size:21px}.carte h3.q{font-size:18px;margin:8px 0 12px}
+.accueil,.centre{text-align:center}.logo,.gros{font-size:64px;line-height:1.1}
+.sous{color:#c47e00;font-weight:700;margin-bottom:6px}
+label{display:block;margin:10px 0 6px;font-size:14px}
+input,select{width:100%;padding:11px;font-size:16px;border:2px solid #9ec4d8;border-radius:10px;background:#fff;color:#0e3c5a;font-family:inherit}
+.btn{display:block;width:100%;margin-top:14px;padding:14px;font-size:17px;font-weight:700;color:#fff;background:#0b7aa8;border:0;border-radius:12px;cursor:pointer;font-family:inherit}
+.btn.or{background:#eeaa2a;color:#fff}.btn:active{transform:scale(.98)}
+.mini{background:#c9d8e2;border:0;border-radius:10px;padding:9px 14px;font-weight:700;color:#0e3c5a;cursor:pointer;font-family:inherit}
+.langs{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.niveaux{display:grid;gap:10px;margin:8px 0}
+.niv{display:flex;align-items:center;gap:12px;padding:12px;background:#fff;border:2px solid #9ec4d8;border-radius:14px;font-size:16px;cursor:pointer;font-family:inherit;color:#0e3c5a;text-align:start}
+.niv.verr{opacity:.5}.niv.fait{border-color:#2d9d5a;background:#eafaf0}
+.num{width:42px;height:42px;border-radius:50%;background:#0b7aa8;color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px;flex:none}
+.nom{flex:1;font-weight:700}.nom small{display:block;font-weight:400;color:#557}.go{font-weight:700;color:#c47e00}
+.badges{margin-top:10px;font-size:13px}.bdg{display:inline-block;margin:3px;padding:4px 9px;border-radius:12px;background:#d8e4ec}.bdg.on{background:#ffe9a8}
+.bloc{background:#fff;border-radius:12px;padding:8px 12px;margin:8px 0;border:1px solid #cde}.bloc p{margin:4px 0}
+.bloc.sav{background:#fff6dc;border-color:#f0d080}
+.fiche{text-align:center}.fiche .bloc{text-align:start}
+.ligne{display:grid;grid-template-columns:1fr 1.2fr;gap:8px;align-items:center;margin:8px 0}.ligne span{font-weight:700}
+.intro{color:#456;margin:2px 0 10px}
+.choix{display:grid;gap:9px}.choix.imgs{grid-template-columns:1fr 1fr}
+.ch{padding:13px;font-size:16px;background:#fff;border:2px solid #9ec4d8;border-radius:14px;color:#0e3c5a;cursor:pointer;font-family:inherit;text-align:start}
+.ch .em{display:block;font-size:40px;text-align:center}.choix.imgs .ch{text-align:center;font-weight:700}
+.ch.bon{background:#d5f4e0;border-color:#2d9d5a}.ch.mauvais{background:#fde0e0;border-color:#d34}.ch.sel{border-color:#eeaa2a;background:#fff2cf}.ch.pris{opacity:.55}
+.msg{margin:12px 0;padding:11px;border-radius:12px;font-size:15px;line-height:1.45}.msg.ok{background:#d5f4e0;color:#14663a}.msg.ko{background:#fff0d9;color:#9a5300}
+.prog{height:8px;background:#cfe1ea;border-radius:6px;overflow:hidden;margin-bottom:8px}.prog i{display:block;height:100%;background:#eeaa2a}
+.qn{color:#557;font-size:13px}.gras{font-weight:700;margin:6px 0}
+.astuce{background:#fff6dc;border-radius:12px;padding:8px 12px;margin:10px 0;text-align:start}.astuce p{margin:4px 0}
+.rang{display:flex;gap:10px;margin-top:12px}
+.paires{display:grid;grid-template-columns:1fr 1fr;gap:10px}.paires #gp,.paires #go2{display:grid;gap:8px;align-content:start}
+.cible small{display:block;color:#557;font-size:12px}.cible .rep{display:block;margin-top:4px;min-height:22px;color:#0b7aa8}
+.indice{background:#fff;border-left:4px solid #eeaa2a;border-radius:8px;padding:8px 10px;margin:6px 0}.indice.cache{opacity:.5}
+.top{margin:12px 0;text-align:start}.lt{display:flex;gap:8px;align-items:center;background:#fff;border-radius:10px;padding:7px 10px;margin:5px 0}.lt .np{flex:1;font-weight:700}
+#poulpi{position:fixed;inset-inline-start:8px;bottom:8px;z-index:50;display:flex;align-items:flex-end;gap:6px;max-width:92vw}
+#poulpi .po{font-size:54px;cursor:pointer;animation:flot 3s ease-in-out infinite;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+@keyframes flot{50%{transform:translateY(-6px)}}
+#bulle{background:#fff;border:2px solid #7d4fa6;border-radius:14px;padding:8px 12px;font-size:14px;max-width:min(300px,64vw);opacity:0;transform:scale(.9);transition:.25s;pointer-events:none}
+#bulle.on{opacity:1;transform:none}
+
+/* ===== Habillage v2 : décor Dakhla, cartes vitrées, carte du parcours ===== */
+body{background:#0e86a8}
+#scene{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(180deg,#9fd8ec 0%,#cfeaf2 30%,#ffe3b8 52%,#38b6c8 52.2%,#1c93b4 70%,#0b6b94 100%)}
+#scene svg{position:absolute;inset:0;width:100%;height:100%}
+.kite{position:absolute;animation:derive 28s linear infinite;opacity:.95}
+.kite:nth-of-type(2){animation-duration:36s;animation-delay:-12s;top:26%}
+.kite:nth-of-type(3){animation-duration:44s;animation-delay:-24s;top:10%}
+@keyframes derive{from{transform:translateX(-120px)}to{transform:translateX(110vw)}}
+.kite svg{position:static;width:60px;height:70px;animation:bal 5s ease-in-out infinite}
+@keyframes bal{50%{transform:translateY(-8px) rotate(3deg)}}
+.vague{position:absolute;left:0;bottom:0;width:200%;height:56px;animation:onde 14s linear infinite}
+@keyframes onde{to{transform:translateX(-50%)}}
+#bg{display:none}
+#app{padding-top:14px}
+#hdr{background:rgba(8,64,92,.86);backdrop-filter:blur(8px);border:1px solid rgba(238,170,42,.8);border-radius:18px;box-shadow:0 6px 18px rgba(0,30,50,.3)}
+.carte{background:rgba(255,255,255,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(238,170,42,.75);border-radius:24px;padding:20px 18px;box-shadow:0 14px 34px rgba(0,40,70,.32),inset 0 1px 0 #fff;animation:monte .45s ease both}
+@keyframes monte{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.carte h1{font-size:23px;letter-spacing:.2px}.carte h2{font-size:22px;color:#075d82}
+.marque{text-align:center;margin:6px 0 14px;animation:monte .6s ease both}
+.marque .dk{font-family:Georgia,'Palatino Linotype',serif;font-size:56px;font-weight:700;letter-spacing:.2em;padding-inline-start:.2em;color:#ffd978;text-shadow:0 2px 0 #b9780f,0 5px 12px rgba(0,40,70,.55)}
+.marque .pl2{display:inline-block;margin-top:2px;padding:3px 14px;font-size:12px;letter-spacing:.28em;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,40,70,.7);border-top:1px solid rgba(255,255,255,.7);border-bottom:1px solid rgba(255,255,255,.7)}
+.mas{display:block;margin:0 auto;height:92px;filter:drop-shadow(0 6px 8px rgba(40,0,70,.3));animation:flot 3.2s ease-in-out infinite}
+#poulpi .po .mas{height:58px;margin:0}
+.btn{background:linear-gradient(180deg,#14a0cc,#0b7aa8);box-shadow:0 5px 0 #075d82,0 10px 18px rgba(0,50,80,.25);transition:transform .12s,box-shadow .12s}
+.btn.or{background:linear-gradient(180deg,#ffbd45,#eb8f0c);box-shadow:0 5px 0 #b86a00,0 10px 18px rgba(120,60,0,.28)}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #075d82}
+.btn.or:active{box-shadow:0 2px 0 #b86a00}
+input,select{border:2px solid #b7d6e6;box-shadow:inset 0 2px 4px rgba(0,60,90,.08);transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:0;border-color:#eeaa2a;box-shadow:0 0 0 4px rgba(238,170,42,.22)}
+.mini{background:rgba(255,255,255,.75);border:1px solid #b7d6e6;box-shadow:0 2px 6px rgba(0,60,90,.12)}
+.niveaux{position:relative;gap:14px;margin:14px 0 8px}
+.niveaux::before{content:"";position:absolute;inset-block:26px;inset-inline-start:34px;border-inline-start:3px dotted #8cc4d8}
+.niv{position:relative;border:1px solid #cfe3ee;border-radius:18px;background:linear-gradient(180deg,#fff,#f3fafd);box-shadow:0 4px 12px rgba(0,60,90,.1);transition:transform .15s,box-shadow .15s}
+.niv:not(.verr):hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,60,90,.18)}
+.niv.verr{opacity:.62;filter:saturate(.6)}
+.niv .num{background:linear-gradient(180deg,#14a0cc,#075d82);box-shadow:0 0 0 4px #fff,0 3px 8px rgba(0,60,90,.3)}
+.niv:not(.verr):not(.fait){border-color:#eeaa2a;box-shadow:0 0 0 3px rgba(238,170,42,.22),0 6px 16px rgba(0,60,90,.14)}
+.niv:not(.verr):not(.fait) .num{background:linear-gradient(180deg,#ffbd45,#eb8f0c);animation:pouls 1.8s ease-in-out infinite}
+@keyframes pouls{50%{box-shadow:0 0 0 4px #fff,0 0 0 10px rgba(238,170,42,.3)}}
+.niv.fait{background:linear-gradient(180deg,#f2fcf5,#e1f6e9);border-color:#7cc99a}
+.niv.fait .num{background:linear-gradient(180deg,#46c27a,#1f8f52)}
+.bdg{background:#e3edf3}.bdg.on{background:linear-gradient(180deg,#ffe9a8,#ffd25f);box-shadow:0 2px 6px rgba(160,110,0,.3)}
+.ch{border:1px solid #bcd9e7;border-radius:16px;background:linear-gradient(180deg,#fff,#f4fafd);box-shadow:0 4px 0 #cfe3ee;transition:transform .12s,box-shadow .12s,background .15s}
+.ch:hover:not(.pris){transform:translateY(-2px);background:#fffdf3;border-color:#eeaa2a}
+.ch:active{transform:translateY(2px);box-shadow:0 1px 0 #cfe3ee}
+.ch.bon{box-shadow:0 4px 0 #8fd2a8}.ch.mauvais{box-shadow:0 4px 0 #efa6a6}
+.prog{height:10px;border-radius:8px;background:#d5e6ee}.prog i{background:linear-gradient(90deg,#ffbd45,#eb8f0c);border-radius:8px;transition:width .4s}
+.fiche .gros{width:104px;height:104px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font-size:58px;background:radial-gradient(circle at 35% 30%,#fff,#d6eef7 70%);box-shadow:inset 0 -4px 10px rgba(0,100,140,.15),0 6px 14px rgba(0,60,90,.18)}
+.bloc{border:1px solid #d3e6ef;border-inline-start:5px solid #14a0cc;border-radius:14px}
+.bloc.sav{border-inline-start-color:#eeaa2a}
+.msg{border-radius:14px}
+.lt{border:1px solid #e1edf3;box-shadow:0 2px 6px rgba(0,60,90,.08)}
+#bulle{background:rgba(255,255,255,.96);border:1px solid #9b6fc4;border-radius:16px;box-shadow:0 6px 16px rgba(40,0,70,.25)}
+.carte.final .gros{font-size:72px;filter:drop-shadow(0 4px 6px rgba(160,110,0,.4))}
+
+.cmap{padding:16px 14px 14px}.cmap h2{margin:0;text-align:center;font-size:24px}
+.sous2{text-align:center;color:#c47e00;font-weight:700;font-size:13px;margin:2px 0 10px;letter-spacing:.04em}
+.mapwrap{max-width:540px;margin:0 auto;border-radius:20px;overflow:hidden;border:3px solid #fff;box-shadow:0 10px 26px rgba(0,50,80,.35),0 0 0 2px #eeaa2a}
+.plan{display:block;width:100%;height:auto}
+.nd{cursor:pointer}.nd.lock{cursor:not-allowed}.nd>circle,.nd>g{transition:transform .15s}.nd:not(.lock):hover>circle{transform:scale(1.08)}.nd:focus{outline:0}.nd:focus>circle:nth-of-type(1){stroke:#eeaa2a;stroke-width:3}
+.nd .pulse{animation:ring 1.7s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ring{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.kt{animation:ktb 5s ease-in-out infinite}.kt:nth-of-type(2){animation-delay:-2s}.kt:nth-of-type(3){animation-delay:-3.5s}
+@keyframes ktb{50%{transform:translate(0,-6px)}}
+.beam{animation:phare 4s ease-in-out infinite;transform-origin:7px 8px}
+@keyframes phare{50%{opacity:.35}}
+.astm{margin:10px auto 6px;max-width:92%;text-align:center;font-size:12.5px;font-weight:700;color:#0b4560;background:rgba(255,246,220,.95);border:1px solid #f0d080;border-radius:999px;padding:7px 12px}
+
+/* ===== v3 : mise en page « jeu original » ===== */
+#app{max-width:1000px}
+#hdr{padding:8px 14px 0;overflow:hidden}
+#hdr .hl{flex-wrap:wrap}
+#statut{font-weight:700;font-size:15px;min-width:180px}
+#perles{display:flex;gap:6px;background:rgba(255,255,255,.14);padding:5px 10px;border-radius:14px}
+.sc{display:flex;align-items:center;gap:6px}
+#hprog{height:7px;margin:8px -14px 0;background:rgba(255,255,255,.18)}#hprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#27c25a,#14a043);transition:width .45s}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px;align-items:start}
+@media(max-width:780px){.duo{grid-template-columns:1fr}.cote{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cote .pic{grid-column:1/-1}}
+.col1{min-width:0}
+.cote .pan{background:rgba(255,255,255,.93);border:1px solid #3d9ab5;border-radius:20px;padding:10px 14px;margin-bottom:10px;box-shadow:0 6px 16px rgba(0,50,80,.2)}
+.cote h4{margin:2px 0 8px;font-size:13px;letter-spacing:.06em;color:#0b4560}
+.pic{position:relative;min-height:112px;display:grid;place-items:center;background:linear-gradient(180deg,#e7f4fa,#d3e9f2)!important}
+.plat{font-size:30px;line-height:1.25;text-align:center;filter:drop-shadow(0 4px 4px rgba(0,50,80,.2))}
+.mini-mas{position:absolute;top:8px;inset-inline-end:8px;height:54px!important;width:54px;background:#fff;border-radius:50%;padding:3px;animation:none!important}
+.meds{display:flex;justify-content:space-between;gap:4px}
+.mis{list-style:none;margin:0;padding:0;font-size:13px;line-height:1.55;color:#0b4560}.mis li.ok{color:#1b7f46;font-weight:700}
+.carte .tq{margin:0 0 8px;font-size:26px;color:#0a7aa5;font-weight:800;text-align:start}.tq.up{text-transform:uppercase;letter-spacing:.02em}.tq.c{text-align:center;color:#0b4560}
+.qrow,.frow{display:flex;align-items:flex-start;gap:14px;justify-content:space-between}
+.qt{font-size:22px;line-height:1.35;margin:4px 0 8px;flex:1}
+.ftxt{flex:1;font-size:17px;line-height:1.5}.ftxt b{display:block;margin-top:8px;font-size:18px}.ftxt p{margin:2px 0 6px}
+.fart{font-size:72px;line-height:1;flex:none;filter:drop-shadow(0 6px 6px rgba(0,50,80,.25));animation:flot 3.4s ease-in-out infinite}
+@media(max-width:520px){.fart{font-size:52px}.qt{font-size:19px}.carte .tq{font-size:22px}}
+.reps{display:grid;gap:12px;margin-top:12px}.reps.n2{grid-template-columns:1fr 1fr}.reps.n3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:640px){.reps.n3{grid-template-columns:1fr}.reps.n2{grid-template-columns:1fr 1fr}}
+.ch.rep{text-align:center;font-weight:800;font-size:18px;color:#fff;padding:18px 10px;border:2px solid rgba(255,255,255,.55);border-radius:20px;background:linear-gradient(180deg,#14a6d6,#0a7ba8);box-shadow:0 5px 0 #075d82,0 10px 16px rgba(0,50,80,.28)}
+.ch.rep:hover:not(:disabled){transform:translateY(-2px);background:linear-gradient(180deg,#2cc0ee,#0c8bbd)}
+.ch.rep.bon{background:linear-gradient(180deg,#38c978,#1c9a54);box-shadow:0 5px 0 #11703b}.ch.rep.mauvais{background:linear-gradient(180deg,#ee6b6b,#c93d3d);box-shadow:0 5px 0 #8f2525}
+.ch.rep:disabled:not(.bon):not(.mauvais){opacity:.7}
+.actions{display:flex;justify-content:flex-end;margin-top:14px}.actions .btn{width:auto;min-width:200px;margin-top:0;padding:14px 26px;border-radius:999px}
+.actions.row2{justify-content:center;gap:12px}
+.btn{border-radius:999px}
+.btxt{flex:1;font-size:17px;line-height:1.5}.btxt p{margin:0}.btxt .rec{margin-top:4px;color:#2a5a75;font-size:15px}.astm2{margin-top:10px!important;color:#9a5300;font-weight:700}
+.bmed{display:grid;justify-items:center;gap:4px;color:#0a7aa5;font-weight:800;flex:none}
+#guide{position:fixed;z-index:50;left:50%;transform:translateX(-50%);bottom:10px;width:min(980px,calc(100% - 20px));display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.96);border:2px solid #14a0cc;border-radius:999px;padding:7px 18px 7px 8px;box-shadow:0 8px 22px rgba(0,40,70,.3)}
+#guide .av{width:46px;height:46px;flex:none}#guide svg{width:100%;height:100%;border-radius:50%}
+#gtxt{flex:1;font-style:italic;font-size:15px;color:#0b3a55;line-height:1.35}
+body[data-etat=accueil] #guide{display:none}
+#app{padding-bottom:110px}
+.homerow{display:flex;align-items:center;justify-content:center;gap:12px}.homerow .carte{flex:0 1 520px}.hs{flex:none;display:grid;place-items:center;min-width:90px}
+.mas.grand{height:130px}
+@media(max-width:760px){.hs{display:none}}
+.langs{display:flex;gap:10px;justify-content:center;margin:0 0 6px}
+.lg{border:0;border-radius:999px;padding:11px 26px;font:800 16px inherit;font-family:inherit;color:#fff;background:linear-gradient(180deg,#14a0cc,#0a7ba8);cursor:pointer;box-shadow:0 3px 0 #075d82;opacity:.85}.lg.on{background:linear-gradient(180deg,#ffbd45,#eb8f0c);box-shadow:0 3px 0 #b86a00;opacity:1}
+.accr{font-style:italic;color:#2a86a8;font-size:14px;margin:16px 0 2px}
+.marque .sstitre{margin-top:6px;font-style:italic;font-size:30px;color:#fff;font-family:Georgia,serif;text-shadow:0 2px 8px rgba(0,40,70,.6)}
+.carte.accueil{text-align:center}
+.carte.defi{border:3px solid #eeaa2a;background:linear-gradient(180deg,#fff,#e5f4fa)}.carte.defi h2{color:#0b3a55}
+#ind{background:linear-gradient(180deg,#b865b8,#8f3f93);color:#fff}#pas{background:#c9d6df}
+.passe{display:grid;grid-template-columns:1fr 1fr;border-radius:22px;overflow:hidden;box-shadow:0 14px 34px rgba(0,30,50,.45);border:6px solid #0d5575;background:#0d5575}
+@media(max-width:700px){.passe{grid-template-columns:1fr}}
+.pg{background:linear-gradient(180deg,#fbf3df,#f4e8c9);padding:16px 18px;color:#0b3a55}.pg.g1{border-inline-end:3px solid #d9c79a}
+.ph{display:flex;align-items:center;gap:12px}.ph .etoile{width:50px;height:50px;border-radius:50%;background:#0d5575;color:#ffd978;display:grid;place-items:center;font-size:26px;border:3px solid #d9a83a}
+.ph b{display:block;font-size:30px;letter-spacing:.05em;color:#0d4a66}.ph small{color:#0a8ab0;font-weight:800;letter-spacing:.06em}
+.pid{display:flex;gap:14px;align-items:center;margin:14px 0}.rond{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#1c8bb8,#0d4a66);color:#fff;font-size:54px;font-weight:800;display:grid;place-items:center;border:4px solid #d9a83a;flex:none}
+.pid small,.pgrid small{display:block;font-size:11px;font-weight:800;color:#6b7c8a;letter-spacing:.05em;margin-top:6px}.pid .gr{font-size:28px;display:block}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}.pgrid b{font-size:20px;display:block}
+.mrz{margin-top:12px;background:#efe2c0;border-radius:10px;padding:10px 12px;font:600 13px 'Courier New',monospace;letter-spacing:.06em;word-break:break-all;color:#2b3a47}
+.g2 h4{margin:4px 0 10px;color:#0a8ab0;letter-spacing:.05em;border-bottom:2px solid #d9a83a;padding-bottom:6px}.g2 .b2{margin-top:16px}
+.vis{display:flex;justify-content:space-between;text-align:center}.vis small{display:block;font-weight:700;font-size:12px}
+.rl{list-style:none;padding:0;margin:0;font-size:16px;line-height:1.7}
+.tampon{margin:14px auto 0;width:150px;height:150px;border-radius:50%;border:4px double #b34a5e;color:#b34a5e;display:grid;place-content:center;text-align:center;transform:rotate(-12deg);opacity:.85}.tampon b{font-size:15px}.tampon small{font-size:11px;font-weight:700}
+.orient{text-align:center;font-weight:700;color:#fff;text-shadow:0 2px 6px rgba(0,40,70,.7);margin:14px 6px 0;font-size:15px;line-height:1.45}
+.clas .monrang{background:#fff6dc;border:2px solid #e3a92f;border-radius:18px;text-align:center;padding:12px;margin:8px 0 14px}.monrang b{display:block;font-size:22px;color:#8a4b00}.monrang span{color:#456}
+.clas .lt{border-radius:16px;padding:10px 14px;gap:12px}.lt.moi{background:#fff6dc;border:2px solid #e3a92f}
+.pos{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;background:#0a7aa5}.p1{background:#d9a21b}.p2{background:#9aa5b1}.p3{background:#b0703a}
+.lt .sc2{font-weight:800}
+.carte.clas .actions{justify-content:center;gap:12px}
+#scene .vague{position:absolute;inset:auto auto 0 0;width:200%;height:56px}
+#scene .kite svg{position:static;inset:auto;width:60px;height:70px}
+</style></head><body>
+<div id="scene"><svg viewBox="0 0 1600 800" preserveAspectRatio="none" aria-hidden="true">
+<defs><radialGradient id="sol" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6d6" stop-opacity=".95"/><stop offset="1" stop-color="#ffd78a" stop-opacity="0"/></radialGradient>
+<linearGradient id="sd1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dca6"/><stop offset="1" stop-color="#e2b46c"/></linearGradient>
+<linearGradient id="sd2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efc98a"/><stop offset="1" stop-color="#d79f55"/></linearGradient></defs>
+<ellipse cx="1200" cy="380" rx="260" ry="200" fill="url(#sol)"/>
+<path d="M0 650 C260 600 520 660 800 630 C1080 600 1320 660 1600 615 L1600 800 L0 800Z" fill="url(#sd1)"/>
+<path d="M0 730 C300 690 560 740 860 716 C1140 694 1380 740 1600 706 L1600 800 L0 800Z" fill="url(#sd2)"/>
+</svg>
+<div class="kite" style="top:18%"><svg viewBox="0 0 60 70"><path d="M4 22 Q30 -4 56 22 Q30 14 4 22Z" fill="#ff9a3c"/><path d="M4 22 Q17 10 30 11 Q30 17 4 22Z" fill="#ffc46b"/><path d="M30 18 L26 60 M30 18 L34 60 M12 22 L28 60 M48 22 L32 60" stroke="#fff" stroke-width=".8" opacity=".8"/><rect x="26" y="60" width="8" height="5" rx="2" fill="#555"/></svg></div>
+<div class="kite"><svg viewBox="0 0 60 70"><path d="M4 22 Q30 -4 56 22 Q30 14 4 22Z" fill="#ee5a8a"/><path d="M30 18 L26 60 M30 18 L34 60" stroke="#fff" stroke-width=".8" opacity=".8"/><rect x="26" y="60" width="8" height="5" rx="2" fill="#555"/></svg></div>
+<div class="kite"><svg viewBox="0 0 60 70"><path d="M4 22 Q30 -4 56 22 Q30 14 4 22Z" fill="#3aa6e0"/><path d="M30 18 L26 60 M30 18 L34 60" stroke="#fff" stroke-width=".8" opacity=".8"/><rect x="26" y="60" width="8" height="5" rx="2" fill="#555"/></svg></div>
+<svg class="vague" viewBox="0 0 800 90" preserveAspectRatio="none"><path d="M0 40 Q50 10 100 40 T200 40 T300 40 T400 40 T500 40 T600 40 T700 40 T800 40 L800 90 L0 90Z" fill="#0b6b94" opacity=".55"/><path d="M0 55 Q50 30 100 55 T200 55 T300 55 T400 55 T500 55 T600 55 T700 55 T800 55 L800 90 L0 90Z" fill="#075d82" opacity=".7"/></svg></div>
+<canvas id="bg"></canvas><canvas id="fx"></canvas>
+<div id="app">
+<div id="hdr" class="cache"><div class="hl"><span id="statut"></span><span id="perles"></span><span class="sc"><span id="score"></span><button class="ic" id="btnSon">🔊</button><button class="ic" id="btnLang">ع</button></span></div><div id="hprog"><i></i></div></div>
+<div id="vue"></div></div>
+<div id="guide"><span class="av"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#cfe9f3"/><circle cx="24" cy="27" r="11" fill="#f1c9a0"/><path d="M13 30 Q24 48 35 30 Q35 40 24 44 Q13 40 13 30Z" fill="#f4f4f4"/><path d="M12 22 Q24 4 36 22 Q24 18 12 22Z" fill="#1f4a73"/><rect x="11" y="21" width="26" height="4" rx="2" fill="#17365a"/><path d="M24 11 l1.6 3.4 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="#ffd978"/><circle cx="20" cy="27" r="1.3" fill="#333"/><circle cx="28" cy="27" r="1.3" fill="#333"/></svg></span><div id="gtxt"></div></div></div>
+<script>
+const L=(a,b)=>({fr:a,ar:b});class Niveau{constructor(n,nom,b){this.Numero=n;this.Nom=nom;this.Badge=b;this.Fiches=[];this.Associations=[];this.Questions=[]}DefinirRecompense(a,b){this.RecTitre=a;this.RecTexte=b}AjouterFiche(x){this.Fiches.push(x)}AjouterAssociation(x){this.Associations.push(x)}AjouterQuestion(x){this.Questions.push(x)}}class Fiche{constructor(a,b,c,d,e){this.Titre=a;this.Origine=b;this.Prep=c;this.Saviez=d;this.Img=e}}class Association{constructor(a,b){this.Element=a;this.Reponse=b}}class Question{constructor(tx,...r){const i=r.findIndex(x=>typeof x==='string'&&/^\d$/.test(x));this.Texte=tx;this.Choix=r.slice(0,i);this.Bon=+r[i]-1;this.Expl=r[i+1];this.Img=r[i+2]||null}}
+function creerNiveaux(){
+const VRAI=L('Vrai','صح'), FAUX=L('Faux','خطأ');
+// ================= Niveau 1 : Découverte =================
+        const n1 = new Niveau(1, L("Découverte", "الاكتشاف"), L("Découvreur", "المكتشف"));
+        n1.DefinirRecompense(
+            L("L'astuce du pêcheur", "حيلة الصيّاد"),
+            L("Pour reconnaître un poisson frais, regardez ses yeux : ils doivent être brillants.",
+              "لمعرفة السمكة الطازجة انظر إلى عينيها : يجب أن تكونا لامعتين."));
+
+        n1.AjouterFiche(new Fiche(L("Le poulpe", "الأخطبوط"),
+            L("Pêché sur les côtes atlantiques du sud du Maroc.", "يُصطاد على السواحل الأطلسية جنوب المغرب."),
+            L("Souvent servi en salade, grillé ou en sauce.", "يُقدَّم غالبًا في سلطة أو مشويًا أو بالصلصة."),
+            L("Le poulpe est un mollusque, pas un poisson.", "الأخطبوط من الرخويات وليس سمكة."), "poulpe.jpg"));
+        n1.AjouterFiche(new Fiche(L("La sole", "سمكة موسى"),
+            L("Poisson de fond que l'on trouve dans l'Atlantique.", "سمكة قاعية توجد في المحيط الأطلسي."),
+            L("Souvent poêlée ou grillée, avec du citron.", "تُقلى غالبًا في المقلاة أو تُشوى مع الليمون."),
+            L("Son corps est aplati : c'est un poisson plat.", "جسمها مسطّح : إنها سمكة مفلطحة."), "sole.jpg"));
+        n1.AjouterFiche(new Fiche(L("L'huître", "المحار"),
+            L("Élevée dans la baie de Dakhla.", "تُربّى في خليج الداخلة."),
+            L("Se mange souvent crue, avec un filet de citron.", "تؤكل غالبًا نيئة مع قطرات من الليمون."),
+            L("L'huître est un mollusque, pas un poisson.", "المحار من الرخويات وليس سمكة."), "huitre.jpg"));
+
+        n1.AjouterAssociation(new Association(L("Le poulpe", "الأخطبوط"), L("Mollusque", "رخويات")));
+        n1.AjouterAssociation(new Association(L("L'huître", "المحار"), L("Mollusque", "رخويات")));
+        n1.AjouterAssociation(new Association(L("La crevette", "الروبيان"), L("Crustacé", "قشريات")));
+        n1.AjouterAssociation(new Association(L("La sole", "سمكة موسى"), L("Poisson plat", "سمكة مفلطحة")));
+
+        // 1. Image : poulpe
+        n1.AjouterQuestion(new Question(L("Quel animal marin est représenté ?", "أي حيوان بحري يظهر في الرسم ؟"),
+            L("Une crevette", "روبيان"), L("Un poulpe", "أخطبوط"), L("Un thon", "تونة"), "2",
+            L("C'est un poulpe, reconnaissable à ses huit bras.", "إنه أخطبوط، يُعرف بأذرعه الثمانية."), "poulpe"));
+        // 2. Vrai / Faux
+        n1.AjouterQuestion(new Question(L("Le poulpe est un mollusque.", "الأخطبوط من الرخويات."),
+            VRAI, FAUX, "1",
+            L("Le poulpe fait partie des mollusques.", "الأخطبوط من فصيلة الرخويات.")));
+        // 3. Trois choix : crevette
+        n1.AjouterQuestion(new Question(L("La crevette est un :", "الروبيان هو :"),
+            L("Poisson", "سمكة"), L("Crustacé", "قشري"), L("Mollusque", "رخوي"), "2",
+            L("La crevette est un crustacé.", "الروبيان من القشريات.")));
+        // 4. Trois choix : thon
+        n1.AjouterQuestion(new Question(L("Le thon est :", "التونة :"),
+            L("Un poisson", "سمكة"), L("Un mammifère", "حيوان ثديي"), L("Un mollusque", "رخوي"), "1",
+            L("Le thon est un poisson.", "التونة سمكة.")));
+        // 5. Image : huître
+        n1.AjouterQuestion(new Question(L("Que montre cette illustration ?", "ماذا يُظهر هذا الرسم ؟"),
+            L("Un crabe", "سلطعون"), L("Une sardine", "سردين"), L("Une huître", "محارة"), "3",
+            L("C'est une huître, un mollusque à deux coquilles.", "إنها محارة، رخوي له صدفتان."), "huitre"));
+        // 6. Vrai / Faux
+        n1.AjouterQuestion(new Question(L("L'huître est un poisson.", "المحار سمكة."),
+            VRAI, FAUX, "2",
+            L("L'huître est un mollusque, pas un poisson.", "المحار من الرخويات وليس سمكة.")));
+        // 7. Vrai / Faux
+        n1.AjouterQuestion(new Question(L("Le crabe est un crustacé.", "السلطعون من القشريات."),
+            VRAI, FAUX, "1",
+            L("Le crabe a une carapace dure : c'est un crustacé.", "للسلطعون درع صلب : إنه من القشريات.")));
+        // 8. Trois choix : moule
+        n1.AjouterQuestion(new Question(L("La moule est :", "بلح البحر :"),
+            L("Un crustacé", "قشري"), L("Un mollusque", "رخوي"), L("Un poisson", "سمكة"), "2",
+            L("La moule est un mollusque à deux coquilles.", "بلح البحر من الرخويات وله صدفتان.")));
+        // 9. Vrai / Faux
+        n1.AjouterQuestion(new Question(L("Le poulpe possède huit bras.", "للأخطبوط ثمانية أذرع."),
+            VRAI, FAUX, "1",
+            L("Le poulpe a huit bras garnis de ventouses.", "للأخطبوط ثمانية أذرع مزوّدة بممصّات.")));
+        // 10. Image : sole
+        n1.AjouterQuestion(new Question(L("Cet animal marin est :", "هذا الحيوان البحري هو :"),
+            L("Un poulpe", "أخطبوط"), L("Une crevette", "روبيان"), L("Un poisson plat", "سمكة مفلطحة"), "3",
+            L("La sole est un poisson plat : son corps est aplati et ses deux yeux sont du même côté.",
+              "سمكة موسى سمكة مفلطحة : جسمها مسطّح وعيناها في الجهة نفسها."), "sole"));
+
+        // ================= Niveau 2 : Origines =================
+        const n2 = new Niveau(2, L("Origines", "الأصول"), L("Explorateur des origines", "مستكشف الأصول"));
+        n2.DefinirRecompense(
+            L("Le secret de la baie", "سرّ الخليج"),
+            L("Dakhla est située sur une presqu'île : sa baie accueille la pêche, l'aquaculture et les loisirs.",
+              "تقع الداخلة على شبه جزيرة : يحتضن خليجها الصيد وتربية الأحياء المائية والأنشطة الترفيهية."));
+
+        n2.AjouterFiche(new Fiche(L("La baie de Dakhla", "خليج الداخلة"),
+            L("Dakhla est située sur une presqu'île, au bord de l'océan Atlantique, dans le sud du Maroc.",
+              "تقع الداخلة على شبه جزيرة، على ضفاف المحيط الأطلسي، في جنوب المغرب."),
+            L("Ses eaux abritent la pêche et l'aquaculture.", "تحتضن مياهه الصيد وتربية الأحياء المائية."),
+            L("La baie est aussi un lieu réputé pour les sports de glisse.", "الخليج مشهور أيضًا برياضات الانزلاق."), "baie.jpg"));
+        n2.AjouterFiche(new Fiche(L("L'aquaculture", "تربية الأحياء المائية"),
+            L("Elle se pratique dans la baie de Dakhla.", "تُمارَس في خليج الداخلة."),
+            L("On y élève notamment des huîtres.", "تُربّى فيها خاصةً المحارات."),
+            L("Les produits viennent donc de la pêche et de l'élevage.", "فالمنتجات تأتي إذن من الصيد ومن التربية."), "aquaculture.jpg"));
+
+        n2.AjouterAssociation(new Association(L("Les huîtres", "المحار"), L("Aquaculture", "تربية الأحياء المائية")));
+        n2.AjouterAssociation(new Association(L("Le poulpe", "الأخطبوط"), L("Pêche", "الصيد")));
+        n2.AjouterAssociation(new Association(L("La région de Dakhla", "منطقة الداخلة"), L("Sud du Maroc", "جنوب المغرب")));
+        n2.AjouterAssociation(new Association(L("L'océan de Dakhla", "محيط الداخلة"), L("Atlantique", "الأطلسي")));
+
+        // 1. Trois choix : océan
+        n2.AjouterQuestion(new Question(L("Dakhla est au bord de quel océan ?", "على ضفاف أي محيط تقع الداخلة ؟"),
+            L("L'océan Indien", "المحيط الهندي"), L("La Méditerranée", "البحر الأبيض المتوسط"), L("L'Atlantique", "الأطلسي"), "3",
+            L("Dakhla borde l'océan Atlantique.", "تطل الداخلة على المحيط الأطلسي.")));
+        // 2. Deux choix : partie du Maroc
+        n2.AjouterQuestion(new Question(L("Dakhla se trouve dans quelle partie du Maroc ?", "في أي جزء من المغرب تقع الداخلة ؟"),
+            L("Le nord", "الشمال"), L("Le sud", "الجنوب"), "2",
+            L("Dakhla se trouve dans le sud du pays.", "تقع الداخلة في جنوب البلاد.")));
+        // 3. Deux choix : huîtres
+        n2.AjouterQuestion(new Question(L("Les huîtres de Dakhla sont élevées dans :", "تُربّى محارات الداخلة في :"),
+            L("La baie", "الخليج"), L("Un lac de montagne", "بحيرة جبلية"), "1",
+            L("Les huîtres sont élevées dans la baie de Dakhla.", "تُربّى المحارات في خليج الداخلة.")));
+        // 4. Deux choix : aquaculture
+        n2.AjouterQuestion(new Question(L("Les produits de la mer viennent de la pêche et de :", "تأتي منتجات البحر من الصيد ومن :"),
+            L("L'aquaculture", "تربية الأحياء المائية"), L("La culture de blé", "زراعة القمح"), "1",
+            L("Dakhla pratique aussi l'aquaculture.", "تمارس الداخلة أيضًا تربية الأحياء المائية.")));
+        // 5. Image : paysage de la baie
+        n2.AjouterQuestion(new Question(L("Cette illustration représente :", "هذا الرسم يمثل :"),
+            L("Une forêt enneigée", "غابة مغطاة بالثلج"),
+            L("Une baie avec des dunes et la mer", "خليجًا تحيط به الكثبان والبحر"),
+            L("Une grande ville", "مدينة كبيرة"), "2",
+            L("Dakhla est connue pour sa baie, ses dunes et l'océan.", "تشتهر الداخلة بخليجها وكثبانها والمحيط."), "baie"));
+        // 6. Vrai / Faux
+        n2.AjouterQuestion(new Question(L("L'aquaculture consiste à élever des animaux ou des plantes aquatiques.",
+                                          "تربية الأحياء المائية هي تربية حيوانات أو نباتات مائية."),
+            VRAI, FAUX, "1",
+            L("C'est l'élevage d'organismes aquatiques, par exemple les huîtres.", "هي تربية كائنات مائية، مثل المحار.")));
+        // 7. Vrai / Faux
+        n2.AjouterQuestion(new Question(L("Une presqu'île est entourée d'eau de tous les côtés.",
+                                          "شبه الجزيرة يحيط بها الماء من جميع الجهات."),
+            VRAI, FAUX, "2",
+            L("Elle est entourée d'eau sur presque tous ses côtés, mais reste reliée au continent.",
+              "يحيط بها الماء من معظم جهاتها، لكنها تبقى متصلة باليابسة.")));
+        // 8. Trois choix : huîtres
+        n2.AjouterQuestion(new Question(L("Les huîtres de Dakhla sont surtout appréciées :", "يُقدَّر محار الداخلة خاصةً :"),
+            L("Très fraîches, de la baie", "طازجًا من الخليج"), L("Surgelées, importées", "مجمدًا ومستوردًا"), L("Séchées au soleil", "مجففًا تحت الشمس"), "1",
+            L("Elles sont élevées dans la baie et se dégustent bien fraîches.", "تُربّى في الخليج وتُؤكل طازجة.")));
+        // 9. Deux choix : port
+        n2.AjouterQuestion(new Question(L("Le port de pêche sert à :", "يُستعمل ميناء الصيد من أجل :"),
+            L("Planter des légumes", "زراعة الخضر"), L("Débarquer le poisson", "إنزال السمك"), "2",
+            L("Les bateaux y débarquent le poisson pêché.", "تنزل القوارب فيه السمك المصطاد.")));
+        // 10. Deux choix : produit local
+        n2.AjouterQuestion(new Question(L("Un produit local vient :", "المنتَج المحلي يأتي :"),
+            L("De la région", "من المنطقة"), L("D'un autre continent", "من قارة أخرى"), "1",
+            L("Un produit local vient de la région où on le consomme.", "المنتَج المحلي يأتي من المنطقة التي يُستهلك فيها.")));
+
+        // ================= Niveau 3 : Préparations =================
+        const n3 = new Niveau(3, L("Préparations", "التحضيرات"), L("Apprenti cuisinier", "طاهٍ مبتدئ"));
+        n3.DefinirRecompense(
+            L("La recette express", "الوصفة السريعة"),
+            L("Huîtres au citron : ouvrez-les, ajoutez quelques gouttes de citron et dégustez-les bien fraîches.",
+              "محار بالليمون : افتحه وأضف بضع قطرات من الليمون وتناوله طازجًا."));
+
+        n3.AjouterFiche(new Fiche(L("Huîtres au citron", "المحار بالليمون"),
+            L("Huîtres élevées dans la baie de Dakhla.", "محار يُربّى في خليج الداخلة."),
+            L("On les ouvre et on les sert crues avec du citron.", "يُفتح ويُقدَّم نيئًا مع الليمون."),
+            L("Le citron relève le goût et met en valeur la fraîcheur.", "الليمون يُبرز النكهة ويُظهر الطراوة."), "huitre_citron.jpg"));
+        n3.AjouterFiche(new Fiche(L("Tajine de poisson", "طاجين السمك"),
+            L("Plat traditionnel marocain.", "طبق مغربي تقليدي."),
+            L("Le poisson cuit doucement avec des légumes et des épices, souvent avec de la chermoula.",
+              "يُطهى السمك ببطء مع الخضر والتوابل، وغالبًا مع الشرمولة."),
+            L("La chermoula est une marinade marocaine aux herbes et aux épices.", "الشرمولة تتبيلة مغربية بالأعشاب والتوابل."), "tajine.jpg"));
+
+        n3.AjouterAssociation(new Association(L("Les huîtres", "المحار"), L("Crues, avec du citron", "نيئ مع الليمون")));
+        n3.AjouterAssociation(new Association(L("Le tajine de poisson", "طاجين السمك"), L("Cuisson douce avec légumes", "طهي هادئ مع الخضر")));
+        n3.AjouterAssociation(new Association(L("La chermoula", "الشرمولة"), L("Marinade aux herbes et épices", "تتبيلة بالأعشاب والتوابل")));
+
+        // 1. Image : huître
+        n3.AjouterQuestion(new Question(L("Comment sert-on souvent cet animal marin ?", "كيف يُقدَّم هذا الحيوان البحري غالبًا ؟"),
+            L("Glacé au sucre", "مُثلَّجًا بالسكر"), L("Cru, avec du citron", "نيئًا مع الليمون"), L("Caramélisé", "مُكرمَلًا"), "2",
+            L("On sert souvent les huîtres crues avec du citron.", "يُقدَّم المحار غالبًا نيئًا مع الليمون."), "huitre"));
+        // 2. Deux choix : tajine
+        n3.AjouterQuestion(new Question(L("Le tajine de poisson est un plat :", "طاجين السمك طبق :"),
+            L("Marocain", "مغربي"), L("Japonais", "ياباني"), "1",
+            L("Le tajine est un plat marocain.", "الطاجين طبق مغربي.")));
+        // 3. Trois choix : chermoula
+        n3.AjouterQuestion(new Question(L("La chermoula accompagne souvent :", "ترافق الشرمولة غالبًا :"),
+            L("Le chocolat", "الشوكولاتة"), L("Le poisson", "السمك"), L("Le sucre glace", "سكر الحلوى"), "2",
+            L("La chermoula est une marinade pour le poisson.", "الشرمولة تتبيلة تُستعمل للسمك.")));
+        // 4. Deux choix : yeux
+        n3.AjouterQuestion(new Question(L("Un poisson frais a :", "السمكة الطازجة لها :"),
+            L("Des yeux ternes", "عيون باهتة"), L("Des yeux brillants", "عيون لامعة"), "2",
+            L("Un poisson frais a les yeux brillants.", "السمكة الطازجة عيناها لامعتان.")));
+        // 5. Deux choix : citron
+        n3.AjouterQuestion(new Question(L("Le citron sert souvent à :", "يُستعمل الليمون غالبًا من أجل :"),
+            L("Relever le goût du poisson", "إبراز نكهة السمك"), L("Sucrer le plat", "تحلية الطبق"), "1",
+            L("Le citron relève le goût du poisson.", "الليمون يُبرز نكهة السمك.")));
+        // 6. Vrai / Faux
+        n3.AjouterQuestion(new Question(L("Le mot « tajine » désigne aussi le plat en terre cuite à couvercle conique.",
+                                          "كلمة « طاجين » تدلّ أيضًا على الإناء الفخاري ذي الغطاء المخروطي."),
+            VRAI, FAUX, "1",
+            L("Le tajine est à la fois le plat et le récipient en terre cuite.", "الطاجين هو الطبق وهو أيضًا الإناء الفخاري.")));
+        // 7. Vrai / Faux
+        n3.AjouterQuestion(new Question(L("La chermoula est un dessert sucré.", "الشرمولة حلوى سكّرية."),
+            VRAI, FAUX, "2",
+            L("C'est une marinade parfumée aux herbes et aux épices.", "إنها تتبيلة معطّرة بالأعشاب والتوابل.")));
+        // 8. Trois choix : conservation
+        n3.AjouterQuestion(new Question(L("Pour garder le poisson frais, on le conserve :", "للحفاظ على طراوة السمك نحفظه :"),
+            L("À la chaleur", "في الحرارة"), L("Sur de la glace", "فوق الثلج"), L("Au soleil", "تحت الشمس"), "2",
+            L("Le froid ralentit la dégradation du poisson.", "البرودة تبطئ فساد السمك.")));
+        // 9. Image : poulpe
+        n3.AjouterQuestion(new Question(L("Comment prépare-t-on souvent cet animal ?", "كيف يُحضَّر هذا الحيوان غالبًا ؟"),
+            L("En gâteau sucré", "في كعكة حلوة"), L("En glace", "في مثلجات"), L("Grillé ou en salade", "مشويًا أو في سلطة"), "3",
+            L("On sert souvent le poulpe grillé ou en salade.", "يُقدَّم الأخطبوط غالبًا مشويًا أو في سلطة."), "poulpe"));
+        // 10. Deux choix : odeur
+        n3.AjouterQuestion(new Question(L("Un poisson frais sent :", "السمكة الطازجة رائحتها :"),
+            L("Légèrement la mer", "خفيفة كرائحة البحر"), L("Fortement et désagréablement", "قوية وكريهة"), "1",
+            L("Un poisson frais a une odeur douce de mer.", "للسمكة الطازجة رائحة بحر لطيفة.")));
+
+        // ================= Niveau 4 : Défi final =================
+        const n4 = new Niveau(4, L("Défi final", "التحدي النهائي"), L("Maître des saveurs", "سيد النكهات"));
+        n4.DefinirRecompense(
+            L("Le titre de Maître des saveurs", "لقب سيد النكهات"),
+            L("Vous êtes désormais reconnu comme Maître des saveurs de la mer de Dakhla !",
+              "أنت الآن معروف بلقب سيد نكهات بحر الداخلة !"));
+
+        // 1. Vrai / Faux
+        n4.AjouterQuestion(new Question(L("Dakhla est au bord de l'océan Atlantique.", "تقع الداخلة على ضفاف المحيط الأطلسي."),
+            VRAI, FAUX, "1",
+            L("Dakhla borde l'Atlantique.", "تطل الداخلة على الأطلسي.")));
+        // 2. Image : poulpe
+        n4.AjouterQuestion(new Question(L("Cet animal est :", "هذا الحيوان :"),
+            L("Un poisson", "سمكة"), L("Un crustacé", "قشري"), L("Un mollusque", "رخوي"), "3",
+            L("Le poulpe est un mollusque.", "الأخطبوط من الرخويات."), "poulpe"));
+        // 3. Trois choix : chermoula
+        n4.AjouterQuestion(new Question(L("La chermoula est une marinade :", "الشرمولة تتبيلة :"),
+            L("Norvégienne", "نرويجية"), L("Marocaine", "مغربية"), L("Japonaise", "يابانية"), "2",
+            L("La chermoula est une marinade marocaine.", "الشرمولة تتبيلة مغربية.")));
+        // 4. Image : sole
+        n4.AjouterQuestion(new Question(L("Cet animal est :", "هذا الحيوان :"),
+            L("Un poisson rond", "سمكة مستديرة"), L("Un poisson plat", "سمكة مفلطحة"), L("Un crustacé", "قشري"), "2",
+            L("La sole est un poisson plat.", "سمكة موسى سمكة مفلطحة."), "sole"));
+        // 5. Image : huître
+        n4.AjouterQuestion(new Question(L("Cet animal appartient aux :", "ينتمي هذا الحيوان إلى :"),
+            L("Mollusques", "الرخويات"), L("Crustacés", "القشريات"), L("Poissons", "الأسماك"), "1",
+            L("Les huîtres sont des mollusques.", "المحار من الرخويات."), "huitre"));
+        // 6. Vrai / Faux
+        n4.AjouterQuestion(new Question(L("Dakhla se trouve dans le nord du Maroc.", "تقع الداخلة في شمال المغرب."),
+            VRAI, FAUX, "2",
+            L("Dakhla se trouve dans le sud du pays.", "تقع الداخلة في جنوب البلاد.")));
+        // 7. Vrai / Faux
+        n4.AjouterQuestion(new Question(L("Les huîtres se nourrissent en filtrant l'eau.", "يتغذى المحار بترشيح الماء."),
+            VRAI, FAUX, "1",
+            L("Ce sont des animaux filtreurs.", "إنها حيوانات مرشِّحة للماء.")));
+        // 8. Vrai / Faux
+        n4.AjouterQuestion(new Question(L("La crevette est un mollusque.", "الروبيان من الرخويات."),
+            VRAI, FAUX, "2",
+            L("La crevette est un crustacé.", "الروبيان من القشريات.")));
+        // 9. Vrai / Faux
+        n4.AjouterQuestion(new Question(L("Un poisson frais a les yeux ternes.", "السمكة الطازجة عيناها باهتتان."),
+            VRAI, FAUX, "2",
+            L("Un poisson frais a les yeux brillants.", "السمكة الطازجة عيناها لامعتان.")));
+        // 10. Vrai / Faux
+        n4.AjouterQuestion(new Question(L("Quelle préparation est proposée dans la fiche consacrée aux huîtres ?", "ما التحضير المقترح في بطاقة المحار؟"),
+            L("Huîtres grillées au fromage", "محار مشوي بالجبن"), L("Huîtres crues au citron", "محار نيئ بالليمون"), L("Huîtres cuites à la vapeur", "محار مطهو بالبخار"), "2",
+            L("La fiche propose des huîtres crues, servies avec quelques gouttes de citron.", "تقترح البطاقة محارًا نيئًا يُقدَّم مع قطرات من الليمون.")));
+
+        return [n1,n2,n3,n4];
+}
+const TXT={
+fenetre:["Dakhla · Parcours des saveurs de la mer","الداخلة · مسار نكهات البحر"],
+pseudo_invite:["Entrez votre pseudonyme pour commencer l’aventure :","أدخل اسمك المستعار لتبدأ المغامرة :"],
+accroche:["Pêche, aquaculture, gastronomie… découvrez les saveurs de la mer.","الصيد وتربية الأحياء المائية وفنّ الطبخ… اكتشف نكهات البحر."],
+commencer:["Commencer","ابدأ"],
+pseudo_vide:["Veuillez entrer un pseudonyme.","المرجو إدخال اسم مستعار."],
+mes_badges:["MES BADGES","أوسمتي"],
+enregistrer:["Enregistrer (PNG)","حفظ (PNG)"],
+guide_nom:["Salem, le pêcheur : ","سالم الصيّاد : "],
+g_bienvenue:["Bienvenue {0} ! Je suis Salem, pêcheur à Dakhla. Je serai ton guide.","مرحبًا {0} ! أنا سالم، صيّاد من الداخلة. سأكون مرشدك."],
+st_fiche:["Niveau {0} · {1}   |   Fiche {2}/{3}","المستوى {0} · {1}   |   بطاقة {2}/{3}"],
+origine:["Origine","الأصل"],
+preparation:["Préparation","التحضير"],
+saviez:["Le saviez-vous ?","هل تعلم ؟"],
+g_fiche_debut:["Niveau {0} : {1}. Lis bien ces fiches, elles t'aideront pour la suite.","المستوى {0} : {1}. اقرأ هذه البطاقات جيدًا، فهي ستساعدك فيما بعد."],
+g_fiche_suite:["Retiens bien ces informations, elles reviendront dans les questions.","احفظ هذه المعلومات جيدًا، فستعود في الأسئلة."],
+btn_fiche_suiv:["Fiche suivante","البطاقة التالية"],
+btn_continuer:["Continuer","متابعة"],
+st_assoc:["Niveau {0} · {1}   |   Association","المستوى {0} · {1}   |   نشاط الربط"],
+titre_assoc:["Activité d'association","نشاط الربط"],
+assoc_intro:["Reliez chaque élément à la bonne réponse (+5 points par réponse juste).","اربط كل عنصر بالجواب الصحيح (+5 نقاط لكل ربط صحيح)."],
+choisir:["-- Choisir --","-- اختر --"],
+g_assoc:["À toi de jouer : relie chaque élément à sa bonne réponse !","جاء دورك : اربط كل عنصر بجوابه الصحيح !"],
+btn_valider:["Valider","تحقق"],
+assoc_vide:["Veuillez choisir une réponse pour chaque élément.","المرجو اختيار جواب لكل عنصر."],
+assoc_parfait:["Parfait ! Toutes les associations sont justes. +{0} points.","ممتاز ! كل الروابط صحيحة. +{0} نقطة."],
+assoc_partiel:["{0}/{1} associations justes. +{2} points.   Correction : ","{0}/{1} روابط صحيحة. +{2} نقطة.   التصحيح : "],
+g_assoc_ok:["Quelle précision ! Tu es prêt pour les questions.","ما أدقّك ! أنت جاهز للأسئلة."],
+g_assoc_ko:["Retiens la correction, elle peut t'aider dans les questions.","احفظ التصحيح، فقد يفيدك في الأسئلة."],
+btn_questions:["Passer aux questions","الانتقال إلى الأسئلة"],
+g_questions:["Place aux questions ! Il faut au moins {0} % de bonnes réponses pour avancer.","حان وقت الأسئلة ! تحتاج إلى {0} % على الأقل من الأجوبة الصحيحة لتتقدم."],
+st_question:["Niveau {0} · {1}   |   Question {2}/{3}","المستوى {0} · {1}   |   سؤال {2}/{3}"],
+titre_question:["Question {0} / {1}","السؤال {0} / {1}"],
+rep_ok:["Bravo ! +10 points. ","أحسنت ! +10 نقاط. "],
+rep_ko:["Pas tout à fait. ","ليس تمامًا. "],
+serie3:["   Série de 3 ! +5 points bonus.","   سلسلة من 3 ! +5 نقاط إضافية."],
+serie5:["   Série de 5 : incroyable ! +10 points bonus.","   سلسلة من 5 : رائع ! +10 نقاط إضافية."],
+g_serie:["Quelle série ! Tu files comme un thon dans l'Atlantique !","يا لها من سلسلة ! تسبح كالتونة في الأطلسي !"],
+msg_bravo:["Excellent, tu as l'œil !|Bien joué, continue comme ça !|Exactement ! Tu connais bien la mer.|Quelle belle prise, bonne réponse !","ممتاز، عينك خبيرة !|أحسنت، واصل هكذا !|بالضبط ! أنت تعرف البحر جيدًا.|يا لها من صيدة، جواب صحيح !"],
+msg_erreur:["Pas grave, lis l'explication et retiens-la.|Courage, même les pêcheurs ratent parfois leur filet !|Presque ! La prochaine sera la bonne.|On apprend de ses erreurs, continue !","لا بأس، اقرأ الشرح واحفظه.|تشجّع، حتى الصيّادون يخطئون أحيانًا في رمي شباكهم !|كدت تصيب ! القادم سيكون صحيحًا.|نتعلم من أخطائنا، واصل !"],
+score_fmt:["★ {0} pts","★ {0} نقطة"],
+serie_fmt:["   |   Série x{0}","   |   سلسلة x{0}"],
+st_bilan:["Niveau {0} · {1}   |   Bilan","المستوى {0} · {1}   |   الحصيلة"],
+bilan_fmt:["{0} bonnes réponses sur {1} ({2} %)","{0} أجوبة صحيحة من أصل {1} ({2} %)"],
+pts_questions:["Points des questions : {0}","نقاط الأسئلة : {0}"],
+parfait:["Niveau PARFAIT ! Bonus : +30 points","مستوى مثالي ! مكافأة : +30 نقطة"],
+reussi_bonus:["Niveau réussi ! Bonus : +20 points","نجحت في المستوى ! مكافأة : +20 نقطة"],
+badge_obtenu:["Badge obtenu : ★ {0}","الوسام المحصَّل : ★ {0}"],
+score_total:["Score total : {0} pts","المجموع : {0} نقطة"],
+recomp_debloquee:["Récompense débloquée : {0}","مكافأة مفتوحة : {0}"],
+titre_reussi:["Niveau réussi !","تم اجتياز المستوى !"],
+g_reussi:["Bravo ! Tu as mérité le badge « {0} » et une récompense.","أحسنت ! لقد استحققت وسام « {0} » ومكافأة."],
+btn_niveau_suiv:["Niveau suivant","المستوى التالي"],
+btn_passeport:["Mon passeport","جواز سفري"],
+echec_txt:["Il faut au moins {0} % pour passer.\nRéessayez ce niveau !","تحتاج إلى {0} % على الأقل للانتقال.\nأعد المحاولة في هذا المستوى !"],
+titre_echec:["Pas encore…","ليس بعد…"],
+g_echec:["Courage ! Relis les explications et réessaie, tu vas y arriver.","تشجّع ! أعد قراءة الشروحات وحاول مجددًا، ستنجح."],
+btn_reessayer:["Réessayer","أعد المحاولة"],
+btn_suivant:["Suivant","التالي"],
+st_fini:["Parcours terminé !","اكتملت الرحلة !"],
+g_fin:["Félicitations {0} ! Te voilà un vrai ami de Dakhla.","مبروك {0} ! أصبحت صديقًا حقيقيًا للداخلة."],
+btn_rejouer:["Rejouer","العب مجددًا"],
+g_enregistre:["Ton passeport est enregistré ! Montre-le à tes amis.","تم حفظ جوازك ! أره لأصدقائك."],
+titre_expert:["Expert des saveurs","خبير النكهات"],
+titre_explorateur:["Explorateur","مستكشف"],
+titre_debutant:["Débutant","مبتدئ"]
+};
+/* ===== Moteur du jeu ===== */
+let AR = false;
+const tx = o => (typeof o === 'string' ? o : (AR ? o.ar : o.fr));
+const t = k => (TXT[k] ? TXT[k][AR ? 1 : 0] : k);
+const f = (k, ...a) => t(k).replace(/\{(\d)\}/g, (m, i) => a[i]);
+const T2 = (fr, ar) => (AR ? ar : fr);
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const EMOJI = { poulpe: '🐙', huitre: '🦪', sole: '🐟', poisson: '🐟', baie: '🏝️', crevette: '🦐', tajine: '🍲', aquaculture: '🦪', huitre_citron: '🍋', 'poulpe.jpg': '🐙', 'sole.jpg': '🐟', 'huitre.jpg': '🦪', 'baie.jpg': '🏝️', 'aquaculture.jpg': '🦪', 'huitre_citron.jpg': '🍋', 'tajine.jpg': '🍲' };
+const SEUIL = 70;
+
+const S = { pseudo: '', score: 0, shown: 0, badges: [], perles: new Set(), defisFaits: new Set(), niv: 0, entr: false, fi: 0, qi: 0, sn: 0, serie: 0, bonnes: 0, niveaux: [], mis: {}, msn: 0, classe: false, etat: 'accueil', ordre: [] };
+
+/* ---------- Sons (WebAudio) ---------- */
+let actx = null, muet = false;
+function bip(freqs, dur = 0.12, type = 'sine', vol = 0.12) {
+  if (muet) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    freqs.forEach((fr, i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.value = fr;
+      const t0 = actx.currentTime + i * dur;
+      g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 1.6);
+      o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + dur * 1.7);
+    });
+  } catch (e) { }
+}
+const Sons = {
+  clic: () => bip([520], 0.06, 'triangle', 0.08),
+  ok: () => bip([660, 880], 0.09),
+  ko: () => bip([300, 220], 0.12, 'sawtooth', 0.06),
+  perle: () => bip([880, 1175, 1568, 2093], 0.09, 'sine', 0.13),
+  niveau: () => bip([523, 659, 784, 1047], 0.13),
+  final: () => bip([523, 659, 784, 1047, 784, 1047, 1319], 0.14)
+};
+
+/* ---------- Poulpi (mascotte) ---------- */
+const MASURI = 'data:image/png;base64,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';
+const mas = (c = '') => `<img class="mas ${c}" src="${MASURI}" alt="Poulpi">`;
+let poulpiTimer = 0;
+function poulpiDit(msg) { const g = $('#gtxt'); if (g) g.textContent = t('guide_nom') + msg; }
+const alea = k => { const a = t(k).split('|'); return a[Math.floor(Math.random() * a.length)]; };
+
+/* ---------- Score animé ---------- */
+let cptTimer = 0;
+function scoreCible() { return S.score + (S.entr ? 0 : S.sn); }
+function majScore() {
+  const cible = scoreCible(); const el = $('#score');
+  clearInterval(cptTimer);
+  if (cible <= S.shown) { S.shown = cible; el.textContent = f('score_fmt', S.shown); el.classList.remove('monte'); return; }
+  el.classList.add('monte');
+  cptTimer = setInterval(() => {
+    S.shown = Math.min(cible, S.shown + Math.floor((cible - S.shown) / 4) + 1);
+    el.textContent = f('score_fmt', S.shown);
+    if (S.shown >= cible) { clearInterval(cptTimer); el.classList.remove('monte'); }
+  }, 35);
+}
+
+/* ---------- Perles ---------- */
+function majPerles() {
+  const pe = $('#perles'); if (pe) pe.innerHTML = Array.from({ length: 6 }, (_, i) => `<span class="pl ${i < S.perles.size ? 'on' : ''}"></span>`).join('');
+}
+function gagnerPerle() {
+  const code = 'p' + (S.perles.size + 1); S.perles.add(code); majPerles();
+  Sons.perle(); poulpiDit(T2('Une perle de plus ! ' + S.perles.size + '/6', 'لؤلؤة جديدة ! ' + S.perles.size + '/6'));
+  const r = $('#perles').getBoundingClientRect(); eclat(r.left + r.width / 2, r.top + r.height / 2);
+}
+
+/* ---------- Écran ---------- */
+function vue(html) { document.body.dataset.etat = S.etat; progHeader(0); const v = $('#vue'); v.innerHTML = html; v.scrollTop = 0; window.scrollTo(0, 0); }
+function entete(msg) { $('#statut').textContent = msg; }
+function appliquerLangue() {
+  document.documentElement.dir = AR ? 'rtl' : 'ltr';
+  document.documentElement.lang = AR ? 'ar' : 'fr';
+  document.title = t('fenetre');
+  $('#btnLang').textContent = AR ? 'FR' : 'ع';
+  majScore();
+}
+function basculerLangue() { AR = !AR; appliquerLangue(); if (['accueil', 'carte', 'fiche'].includes(S.etat)) rafraichir(); }
+let rafraichir = () => ecranAccueil();
+
+/* ---------- Accueil ---------- */
+function ecranAccueil() {
+  S.etat = 'accueil'; rafraichir = ecranAccueil; $('#hdr').classList.add('cache');
+  vue(`<div class="marque"><div class="dk">DAKHLA</div><div class="pl2">${T2('PERLE DE L’ATLANTIQUE', 'لؤلؤة الأطلسي')}</div><div class="sstitre">${T2('Parcours des saveurs de la mer', 'رحلة نكهات البحر')}</div></div>
+  <div class="homerow"><div class="hs">${mas('grand')}</div><div class="carte accueil">
+    <div class="langs"><button class="lg ${AR ? '' : 'on'}" id="lfr">Français</button><button class="lg ${AR ? 'on' : ''}" id="lar">العربية</button></div>
+    <label for="pseudo">${t('pseudo_invite')}</label>
+    <input id="pseudo" maxlength="18" value="${esc(S.pseudo)}" autocomplete="off">
+    <button class="btn or" id="go">${t('commencer')}</button>
+    <p class="accr">${t('accroche')}</p></div>
+  <div class="hs"><svg viewBox="0 0 90 70" width="120"><ellipse cx="45" cy="52" rx="40" ry="14" fill="#000" opacity=".12"/><path d="M6 44 Q8 12 45 10 Q82 12 84 44 Q45 58 6 44Z" fill="#8d97a1"/><path d="M12 42 Q14 18 45 16 Q76 18 78 42" fill="none" stroke="#c5ced6" stroke-width="3"/><path d="M45 12 V44 M28 16 V43 M62 16 V43" stroke="#6f7a85" stroke-width="2" opacity=".6"/><path d="M10 44 Q45 62 80 44 Q45 54 10 44Z" fill="#e7e1ee"/><circle cx="45" cy="46" r="8" fill="#fff" stroke="#d9cfe6" stroke-width="2"/><circle cx="42" cy="43" r="2.4" fill="#fff"/></svg></div></div>`);
+  $('#lfr').onclick = () => { AR = false; appliquerLangue(); ecranAccueil(); };
+  $('#lar').onclick = () => { AR = true; appliquerLangue(); ecranAccueil(); };
+  $('#go').onclick = () => {
+    const p = $('#pseudo').value.trim();
+    if (!p) { poulpiDit(t('pseudo_vide')); $('#pseudo').focus(); return; }
+    S.pseudo = p; Sons.clic(); commencer();
+  };
+  $('#pseudo').onkeydown = e => { if (e.key === 'Enter') $('#go').click(); };
+}
+function commencer() {
+  S.niveaux = creerNiveaux();
+  // 5 questions tirées au hasard parmi 10 par niveau (ordre d'origine conservé)
+  S.niveaux.forEach(n => { const idx = n.Questions.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, 5).sort((x, y) => x - y); n.Questions = idx.map(i => n.Questions[i]); });
+  S.score = 0; S.shown = 0; S.badges = []; S.perles = new Set(); S.defisFaits = new Set();
+  S.niv = 0; S.sn = 0; S.serie = 0; majPerles(); majScore();
+  $('#hdr').classList.remove('cache');
+  poulpiDit(f('g_bienvenue', S.pseudo), 7000);
+  ecranCarte();
+}
+
+/* ---------- Carte ---------- */
+function carteSVG(debloque) {
+  const P = [[168, 478], [140, 352], [186, 232], [152, 108]];
+  const noms = [T2('Le port de pêche', 'ميناء الصيد'), T2('La baie de Dakhla', 'خليج الداخلة'), T2('Les fermes d’huîtres', 'مزارع المحار'), T2('Le phare', 'المنارة')];
+  const palme = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 0 C3 -16 -2 -32 4 -46" stroke="#8a5a2b" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <g fill="#2f9e5b"><ellipse cx="-16" cy="-46" rx="17" ry="5" transform="rotate(-25 -16 -46)"/><ellipse cx="22" cy="-46" rx="17" ry="5" transform="rotate(25 22 -46)"/><ellipse cx="-12" cy="-54" rx="15" ry="4.5" transform="rotate(-60 -12 -54)"/><ellipse cx="20" cy="-54" rx="15" ry="4.5" transform="rotate(60 20 -54)"/><ellipse cx="4" cy="-58" rx="13" ry="4.5" transform="rotate(90 4 -58)"/></g></g>`;
+  const kite = (x, y, c, k = 1) => `<g class="kt" transform="translate(${x} ${y}) scale(${k})"><path d="M-22 0 Q0 -24 22 0 Q0 -7 -22 0Z" fill="${c}"/><path d="M-22 0 Q-8 -14 2 -14 Q2 -6 -22 0Z" fill="#fff" opacity=".35"/><path d="M0 -4 L-3 34 M0 -4 L3 34 M-14 -1 L-2 34 M14 -1 L2 34" stroke="#fff" stroke-width=".7" opacity=".85"/><rect x="-4" y="34" width="8" height="5" rx="2" fill="#4b4b4b"/></g>`;
+  const poisson = (x, y, c) => `<g transform="translate(${x} ${y})"><ellipse cx="0" cy="0" rx="11" ry="6" fill="${c}"/><path d="M9 0 L19 -6 L19 6Z" fill="${c}"/><circle cx="-5" cy="-1.5" r="1.4" fill="#fff"/></g>`;
+  const noeuds = P.map((p, i) => {
+    const ouvert = i <= debloque, fait = i < debloque;
+    const etat = fait ? 'fait' : (ouvert ? 'cur' : 'lock');
+    const col = fait ? '#2a9d5c' : (ouvert ? '#eb8f0c' : '#7b8d9a');
+    const sub = tx(S.niveaux[i].Nom) + ' · ' + (fait ? T2('Terminé', 'منجز') : (ouvert ? T2('À jouer', 'للعب') : T2('Verrouillé', 'مقفل')));
+    const icone = fait ? '<path d="M0 -11 L3.2 -3.6 L11 -3 L5 2.4 L6.8 10 L0 6 L-6.8 10 L-5 2.4 L-11 -3 L-3.2 -3.6Z" fill="#fff"/>'
+      : ouvert ? `<text y="7" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">${S.niveaux[i].Numero}</text>`
+        : '<rect x="-8" y="-3" width="16" height="13" rx="3" fill="#fff"/><path d="M-5 -3 v-4 a5 5 0 0 1 10 0 v4" stroke="#fff" stroke-width="2.6" fill="none"/>';
+    return `<g class="nd ${etat}" data-i="${i}" transform="translate(${p[0]} ${p[1]})" ${ouvert ? 'role="button" tabindex="0"' : ''}>
+      ${etat === 'cur' ? '<circle class="pulse" r="26" fill="none" stroke="#ffbd45" stroke-width="4"/>' : ''}
+      <circle r="27" fill="#fff" opacity=".95"/><circle r="22" fill="${col}"/>${icone}
+      <g transform="translate(34 0)"><rect x="0" y="-24" width="178" height="48" rx="15" fill="#fff" fill-opacity=".94" stroke="${col}" stroke-width="2"/>
+      <text x="12" y="-4" font-size="13.5" font-weight="800" fill="${ouvert ? '#0b4560' : '#5d7280'}" style="unicode-bidi:plaintext">${i + 1} · ${esc(noms[i])}</text>
+      <text x="12" y="14" font-size="11.5" fill="${fait ? '#1f7f4a' : (ouvert ? '#c47e00' : '#7b8d9a')}" style="unicode-bidi:plaintext">${esc(sub)}</text></g></g>`;
+  }).join('');
+  return `<svg viewBox="0 0 400 560" class="plan" style="direction:ltr" role="img" aria-label="${T2('Carte de l’aventure', 'خريطة المغامرة')}">
+  <defs>
+   <linearGradient id="mer" x1="0" x2="1"><stop offset="0" stop-color="#0a5f8a"/><stop offset=".6" stop-color="#1c9bc0"/><stop offset="1" stop-color="#6fd0e2"/></linearGradient>
+   <linearGradient id="sable" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f9e2b0"/><stop offset="1" stop-color="#e6b66a"/></linearGradient>
+   <linearGradient id="lagon" x1="0" x2="1"><stop offset="0" stop-color="#55cfe0"/><stop offset="1" stop-color="#b7f0f0"/></linearGradient>
+   <radialGradient id="faisceau" cx="0" cy="50%" r="1"><stop offset="0" stop-color="#fff7c2" stop-opacity=".85"/><stop offset="1" stop-color="#fff7c2" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="400" height="560" fill="url(#mer)"/>
+  <g fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2" stroke-linecap="round"><path d="M10 60 q10 -8 20 0 t20 0 t20 0"/><path d="M20 160 q10 -8 20 0 t20 0 t20 0"/><path d="M8 300 q10 -8 20 0 t20 0 t20 0"/><path d="M30 400 q10 -8 20 0 t20 0 t20 0"/><path d="M12 520 q10 -8 20 0 t20 0 t20 0"/></g>
+  <ellipse cx="60" cy="40" rx="34" ry="12" fill="#fff" opacity=".7"/><ellipse cx="82" cy="34" rx="24" ry="10" fill="#fff" opacity=".7"/>
+  <path d="M118 0 C92 100 148 150 118 240 C92 312 78 352 108 420 C134 470 108 520 122 560 L400 560 L400 0Z" fill="url(#sable)"/>
+  <g fill="none" stroke="#d29c4f" stroke-opacity=".55" stroke-width="2"><path d="M250 60 q50 -20 150 6"/><path d="M230 180 q70 -26 170 10"/><path d="M250 300 q60 -22 150 10"/><path d="M240 430 q70 -22 160 8"/><path d="M270 520 q60 -14 130 4"/></g>
+  <path d="M170 560 C170 520 168 500 168 478 C162 430 140 405 140 352 C140 296 190 284 186 232 C182 180 152 160 152 108 C152 70 164 40 164 -10" fill="none" stroke="url(#lagon)" stroke-width="44" stroke-linecap="round"/>
+  <path d="M170 560 C170 520 168 500 168 478 C162 430 140 405 140 352 C140 296 190 284 186 232 C182 180 152 160 152 108 C152 70 164 40 164 -10" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round" opacity=".95"/>
+  ${palme(330, 500, 1)}${palme(360, 410, .85)}${palme(300, 330, .9)}${palme(350, 250, 1)}${palme(310, 150, .8)}
+  <g transform="translate(92 70)"><path d="M-9 70 L-5 12 H5 L9 70Z" fill="#fff"/><path d="M-8 52 H8 L9 70 H-9Z M-6 24 H6 L5.5 36 H-5.5Z" fill="#d9483b"/><rect x="-7" y="4" width="14" height="9" rx="2" fill="#fcd34d"/><path d="M-9 4 L0 -6 L9 4Z" fill="#d9483b"/><path class="beam" d="M7 8 L160 -24 L160 40Z" fill="url(#faisceau)"/></g>
+  ${kite(46, 130, '#ff9a3c', 1.1)}${kite(80, 290, '#ee5a8a', .95)}${kite(52, 440, '#3aa6e0', 1)}${kite(300, 60, '#8e5ccf', .8)}
+  ${poisson(28, 215, '#ff8a3d')}${poisson(70, 372, '#ffc04a')}${poisson(40, 470, '#ff7a6b')}
+  <g transform="translate(206 520)"><path d="M-14 0 H14 L10 8 H-10Z" fill="#7a4a21"/><path d="M0 -26 V0 M0 -26 L12 -4 H0Z" stroke="#7a4a21" stroke-width="2" fill="#fff"/></g>
+  <g transform="translate(46 502)" opacity=".95"><circle r="30" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><path d="M0 -24 L5 0 L0 24 L-5 0Z" fill="#ffd978"/><path d="M-24 0 L0 -5 L24 0 L0 5Z" fill="#fff" fill-opacity=".8"/><text y="-30" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">N</text></g>
+  ${noeuds}</svg>`;
+}
+function ecranCarte() {
+  S.etat = 'carte'; rafraichir = ecranCarte; S.entr = false; S.sn = 0; majScore();
+  entete(T2('Carte des niveaux', 'خريطة المستويات'));
+  const debloque = S.badges.length;
+  vue(`<div class="carte cmap"><h2>${T2('Carte de l’aventure', 'خريطة المغامرة')}</h2>
+    <div class="sous2">${T2('Dakhla · Perle de l’Atlantique', 'الداخلة · لؤلؤة الأطلسي')}</div>
+    <div class="mapwrap">${carteSVG(debloque)}</div>
+    <div class="astm">${T2('Clique sur une étape pour jouer · les étapes terminées peuvent être rejouées', 'اضغط على محطة للعب · يمكن إعادة المحطات المنجزة')}</div>
+    <div class="badges"><b>${t('mes_badges')}</b> ${S.niveaux.map((n, i) => `<span class="bdg ${i < debloque ? 'on' : ''}">${i < debloque ? '★ ' + esc(tx(n.Badge)) : '☆'}</span>`).join('')}</div></div>`);
+  document.querySelectorAll('.nd:not(.lock)').forEach(b => {
+    const go = () => { Sons.clic(); demarrerNiveau(+b.dataset.i); };
+    b.onclick = go; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') go(); };
+  });
+}
+function demarrerNiveau(i) {
+  S.mis = {}; S.msn = 0; S.niv = i; S.entr = i < S.badges.length; S.sn = 0; S.serie = 0; S.bonnes = 0; S.fi = 0; S.qi = 0; majScore();
+  const n = S.niveaux[i];
+  if (n.Fiches.length) { poulpiDit(f('g_fiche_debut', n.Numero, tx(n.Nom))); ecranFiche(); }
+  else if (n.Associations.length) ecranAssoc(); else ecranQuestion();
+}
+
+/* ---------- Habillage « jeu original » : panneaux, médailles, missions ---------- */
+const MIS = i => i === 3 ? [['s3', 15], ['s5', 20], ['sf', 25]] : i === 2 ? [['fiches', 10], ['s5', 20], ['sf', 25]] : [['fiches', 10], ['s3', 15], ['sf', 25]];
+const MIST = { fiches: ['Lire toutes les fiches', 'قراءة كل البطاقات'], s3: ['Série de 3 bonnes réponses', 'سلسلة من 3 إجابات صحيحة'], s5: ['Série de 5 bonnes réponses', 'سلسلة من 5 إجابات صحيحة'], sf: ['Niveau sans faute', 'مستوى بلا أخطاء'] };
+function valider(code) {
+  const m = MIS(S.niv).find(x => x[0] === code); if (!m || S.mis[code]) return;
+  S.mis[code] = true;
+  if (!S.entr) { S.sn += m[1]; S.msn += m[1]; majScore(); }
+  poulpiDit(T2('Mission accomplie : ', 'مهمة منجزة : ') + T2(MIST[code][0], MIST[code][1]) + ' (+' + m[1] + ')');
+  const el = $('#misl'); if (el) el.innerHTML = listeMissions();
+}
+function listeMissions() {
+  return MIS(S.niv).map(m => `<li class="${S.mis[m[0]] ? 'ok' : ''}">${S.mis[m[0]] ? '★' : '☆'} ${esc(T2(MIST[m[0]][0], MIST[m[0]][1]))} <b>(+${m[1]})</b></li>`).join('');
+}
+function medaille(i, on, w = 52) {
+  const C = [['#e9a35f', '#a4561c', '#d33f3f'], ['#eef2f6', '#98a6b3', '#2f67b5'], ['#ffe08a', '#d8960f', '#2f9e5b'], ['#9bd3ff', '#2f7fc4', '#7b4bc4']][i % 4];
+  const g = 'mg' + i + (on ? 'o' : 'x') + w;
+  if (!on) return `<svg width="${w}" height="${w * 1.25}" viewBox="0 0 60 76"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3e8ec"/><stop offset="1" stop-color="#9aa7b2"/></linearGradient></defs><path d="M20 40 L14 70 L24 66 L30 72 L30 42Z M40 40 L46 70 L36 66 L30 72 L30 42Z" fill="#7f8c96"/><circle cx="30" cy="28" r="24" fill="url(#${g})"/><circle cx="30" cy="28" r="19" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><rect x="22" y="26" width="16" height="13" rx="3" fill="#6b7a86"/><path d="M25 26 v-5 a5 5 0 0 1 10 0 v5" stroke="#6b7a86" stroke-width="3" fill="none"/></svg>`;
+  return `<svg width="${w}" height="${w * 1.25}" viewBox="0 0 60 76"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C[0]}"/><stop offset="1" stop-color="${C[1]}"/></linearGradient></defs><path d="M20 40 L14 70 L24 66 L30 72 L30 42Z M40 40 L46 70 L36 66 L30 72 L30 42Z" fill="${C[2]}"/><circle cx="30" cy="28" r="24" fill="url(#${g})"/><circle cx="30" cy="28" r="19" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><path d="M30 14 L34 24 L45 25 L36.5 32 L39.5 43 L30 37 L20.5 43 L23.5 32 L15 25 L26 24Z" fill="#fff"/></svg>`;
+}
+function cote() {
+  const n = S.niveaux;
+  return `<aside class="cote"><div class="pan pic"><div class="plat">🦪🐟🐙<br>🍋🌿🦐</div><img class="mas mini-mas mas-click" src="${MASURI}" alt="Poulpi"></div>
+    <div class="pan"><h4>${t('mes_badges')}</h4><div class="meds">${n.map((x, i) => `<span title="${esc(tx(x.Badge))}">${medaille(i, i < S.badges.length, 46)}</span>`).join('')}</div></div>
+    <div class="pan"><h4>MISSIONS</h4><ul class="mis" id="misl">${listeMissions()}</ul></div></aside>`;
+}
+function duo(principal) { return `<div class="duo"><div class="col1">${principal}</div>${cote()}</div>`; }
+function progHeader(p) { const i = document.querySelector('#hprog i'); if (i) i.style.width = p + '%'; }
+
+/* ---------- Fiches ---------- */
+function ecranFiche() {
+  S.etat = 'fiche'; rafraichir = ecranFiche;
+  const n = S.niveaux[S.niv], fi = n.Fiches[S.fi];
+  entete(f('st_fiche', n.Numero, tx(n.Nom), S.fi + 1, n.Fiches.length));
+  vue(duo(`<div class="carte fichec"><h2 class="tq up">${esc(tx(fi.Titre))}</h2><div class="frow"><div class="ftxt">
+    <b>${t('origine')}</b><p>${esc(tx(fi.Origine))}</p><b>${t('preparation')}</b><p>${esc(tx(fi.Prep))}</p><b>${t('saviez')}</b><p>${esc(tx(fi.Saviez))}</p></div>
+    <div class="fart">${EMOJI[fi.Img] || '🐚'}</div></div></div>
+    <div class="actions"><button class="btn or" id="nx">${S.fi < n.Fiches.length - 1 ? t('btn_fiche_suiv') : t('btn_continuer')}</button></div>`));
+  if (S.fi === n.Fiches.length - 1) valider('fiches');
+  $('#nx').onclick = () => {
+    Sons.clic();
+    if (S.fi < n.Fiches.length - 1) { S.fi++; poulpiDit(t('g_fiche_suite')); ecranFiche(); }
+    else if (n.Associations.length) ecranAssoc(); else ecranQuestion();
+  };
+}
+
+/* ---------- Association ---------- */
+function ecranAssoc() {
+  S.etat = 'assoc'; rafraichir = ecranAssoc;
+  const n = S.niveaux[S.niv];
+  entete(f('st_assoc', n.Numero, tx(n.Nom)));
+  if (!S.assocOrdre || S.assocOrdre.niv !== S.niv) S.assocOrdre = { niv: S.niv, opts: shuffle(n.Associations.map((a, i) => i)) };
+  poulpiDit(t('g_assoc'));
+  vue(duo(`<div class="carte"><h2 class="tq">${t('titre_assoc')}</h2><p class="intro">${t('assoc_intro')}</p>
+    ${n.Associations.map((a, i) => `<div class="ligne"><span>${esc(tx(a.Element))}</span>
+      <select data-i="${i}"><option value="">${t('choisir')}</option>${S.assocOrdre.opts.map(j => `<option value="${j}">${esc(tx(n.Associations[j].Reponse))}</option>`).join('')}</select></div>`).join('')}
+    <div id="fb"></div></div><div class="actions" id="act"><button class="btn or" id="val">${t('btn_valider')}</button></div>`));
+  $('#val').onclick = () => {
+    const sels = [...document.querySelectorAll('select')];
+    if (sels.some(s => s.value === '')) { $('#fb').innerHTML = `<div class="msg ko">${t('assoc_vide')}</div>`; return; }
+    let justes = 0; const corr = [];
+    sels.forEach((s, i) => {
+      const bon = tx(n.Associations[+s.value].Reponse) === tx(n.Associations[i].Reponse);
+      if (bon) justes++; else corr.push(`${tx(n.Associations[i].Element)} → ${tx(n.Associations[i].Reponse)}`);
+    });
+    const pts = justes * 5; S.sn += pts; majScore(); sels.forEach(s => s.disabled = true); $('#val').remove();
+    const parfait = justes === n.Associations.length;
+    parfait ? Sons.ok() : Sons.ko();
+    $('#fb').innerHTML = `<div class="msg ${parfait ? 'ok' : 'ko'}">${parfait ? f('assoc_parfait', pts) : f('assoc_partiel', justes, n.Associations.length, pts) + esc(corr.join(' ; '))}</div>`;
+    $('#act').innerHTML = `<button class="btn or" id="nq">${t('btn_questions')}</button>`;
+    poulpiDit(parfait ? t('g_assoc_ok') : t('g_assoc_ko'));
+    $('#nq').onclick = () => { Sons.clic(); S.assocOrdre = null; ecranQuestion(); };
+  };
+}
+
+/* ---------- Questions ---------- */
+function titreQ(n) { return f('st_question', n.Numero, tx(n.Nom), S.qi + 1, n.Questions.length) + (S.serie >= 3 ? ' | ' + T2('Série x', 'سلسلة x') + S.serie : ''); }
+function ecranQuestion() {
+  S.etat = 'question'; rafraichir = ecranQuestion;
+  const n = S.niveaux[S.niv], q = n.Questions[S.qi];
+  entete(titreQ(n));
+  if (S.qi === 0 && !S.dejaQ) poulpiDit(f('g_questions', SEUIL)); S.dejaQ = true;
+  vue(duo(`<div class="carte qc"><h2 class="tq">${f('titre_question', S.qi + 1, n.Questions.length)}</h2>
+    <div class="qrow"><p class="qt">${esc(tx(q.Texte))}</p>${q.Img ? `<div class="fart">${EMOJI[q.Img] || '🐚'}</div>` : ''}</div><div id="fb"></div></div>
+    <div class="reps n${q.Choix.length}">${q.Choix.map((c, i) => `<button class="ch rep" data-i="${i}">${i + 1} - ${esc(tx(c))}</button>`).join('')}</div>
+    <div class="actions" id="act"></div>`));
+  progHeader((S.qi / n.Questions.length) * 100);
+  document.querySelectorAll('.ch').forEach(b => b.onclick = () => repondre(+b.dataset.i));
+}
+function repondre(i) {
+  const n = S.niveaux[S.niv], q = n.Questions[S.qi];
+  const bons = document.querySelectorAll('.ch'); bons.forEach(b => b.disabled = true);
+  const juste = i === q.Bon; let msg = '';
+  bons[q.Bon].classList.add('bon'); if (!juste) bons[i].classList.add('mauvais');
+  if (juste) {
+    S.bonnes++; S.serie++; S.sn += 10; let bonus = 0;
+    if (S.serie === 3) { bonus = 5; msg = t('serie3'); } else if (S.serie === 5) { bonus = 10; msg = t('serie5'); }
+    S.sn += bonus; Sons.ok(); majScore();
+    poulpiDit(S.serie >= 3 ? t('g_serie') : alea('msg_bravo'));
+    flotte('+' + (10 + bonus));
+    if (S.serie >= 3) valider('s3'); if (S.serie >= 5) valider('s5');
+    msg = t('rep_ok') + msg;
+  } else { S.serie = 0; Sons.ko(); poulpiDit(alea('msg_erreur')); msg = t('rep_ko'); }
+  entete(titreQ(n));
+  const dernier = S.qi >= n.Questions.length - 1;
+  $('#fb').innerHTML = `<div class="msg ${juste ? 'ok' : 'ko'}"><b>${esc(msg)}</b> ${esc(tx(q.Expl))}</div>`;
+  $('#act').innerHTML = `<button class="btn or" id="nx">${dernier ? T2('Voir le bilan', 'عرض الحصيلة') : t('btn_suivant')}</button>`;
+  progHeader(((S.qi + 1) / n.Questions.length) * 100);
+  $('#nx').onclick = () => { Sons.clic(); if (dernier) { S.qi = 0; S.dejaQ = false; ecranBilan(); } else { S.qi++; ecranQuestion(); } };
+}
+function flotte(txt) {
+  const e = document.createElement('div'); e.className = 'flotte'; e.textContent = txt; $('#score').parentNode.appendChild(e);
+  setTimeout(() => e.remove(), 1100);
+}
+
+/* ---------- Bilan ---------- */
+function ecranBilan() {
+  S.etat = 'bilan';
+  const n = S.niveaux[S.niv], total = n.Questions.length, pct = Math.round(S.bonnes * 100 / total), reussi = pct >= SEUIL;
+  entete(f('st_bilan', n.Numero, tx(n.Nom)));
+  rafraichir = ecranBilan;
+  if (!reussi) {
+    S.sn = 0; S.msn = 0; majScore();
+    vue(duo(`<div class="carte"><h2 class="tq">${t('titre_echec')}</h2><div class="qrow"><div class="btxt"><p class="gras">${f('bilan_fmt', S.bonnes, total, pct)}</p><p>${f('echec_txt', SEUIL).replace(/\n/g, '<br>')}</p>
+      <p class="astm2">${T2('Astuce : réussis le niveau pour valider tes missions.', 'نصيحة : انجح في المستوى لتثبيت مهامك.')}</p></div><div class="fart">🌊</div></div></div>
+      <div class="actions"><button class="btn or" id="re">${t('btn_reessayer')}</button></div>`));
+    progHeader(100); poulpiDit(t('g_echec'));
+    $('#re').onclick = () => { Sons.clic(); demarrerNiveau(S.niv); };
+    return;
+  }
+  const premiere = !S.entr; let lignes = [f('bilan_fmt', S.bonnes, total, pct), ''];
+  if (premiere) {
+    if (S.bonnes === total) valider('sf');
+    const bonus = pct === 100 ? 30 : 20;
+    lignes.push(f('pts_questions', S.sn - S.msn)); lignes.push(t(pct === 100 ? 'parfait' : 'reussi_bonus'));
+    if (S.msn > 0) lignes.push(T2('Missions accomplies', 'المهام المنجزة') + ' : +' + S.msn + ' pts');
+    S.score += S.sn + bonus; S.sn = 0; S.msn = 0; S.badges.push(n.Numero);
+    lignes.push(''); lignes.push(f('badge_obtenu', tx(n.Badge))); lignes.push(f('score_total', S.score)); lignes.push('');
+    lignes.push(f('recomp_debloquee', tx(n.RecTitre)));
+    majScore(); Sons.niveau(); poulpiDit(f('g_reussi', tx(n.Badge)));
+    eclat(innerWidth / 2, 160);
+  } else lignes.push(T2('Entraînement réussi ! Ce niveau était déjà validé : aucun point supplémentaire.', 'تمرين ناجح ! هذا المستوى مُجتاز سابقًا : لا نقاط إضافية.'));
+  const dernier = S.niv >= S.niveaux.length - 1;
+  vue(duo(`<div class="carte bilan"><h2 class="tq">${t('titre_reussi')}</h2><div class="qrow"><div class="btxt">${lignes.map(l => l ? `<p>${esc(l)}</p>` : '<br>').join('')}
+    <p class="rec">${esc(tx(n.RecTexte))}</p></div><div class="bmed">${medaille(S.niv, true, 86)}<b>${esc(tx(n.Badge))}</b></div></div></div>
+    <div class="actions"><button class="btn or" id="sv">${dernier ? t('btn_passeport') : t('btn_niveau_suiv')}</button></div>`));
+  progHeader(100);
+  $('#sv').onclick = () => {
+    Sons.clic();
+    const apres = () => { if (dernier && premiere) ecranFinal(); else ecranCarte(); };
+    if (premiere && !S.defisFaits.has(S.niv)) { S.defisFaits.add(S.niv); lancerDefis(S.niv, apres); } else apres();
+  };
+}
+
+/* ---------- Défis ---------- */
+const POUR = { 0: ['qcm_images', 'vrai_faux'], 1: ['glisser'], 2: ['qui_suis_je', 'compose'], 3: ['qcm_final'] };
+const NUMD = { qcm_images: 1, vrai_faux: 2, glisser: 3, qui_suis_je: 4, compose: 5, qcm_final: 6 };
+function lancerDefis(niv, fin) {
+  const liste = POUR[niv] || []; let k = 0;
+  const suite = () => { if (k >= liste.length) { fin(); return; } const code = liste[k++]; DEFIS[code](gain => { if (gain) gagnerPerle(); setTimeout(suite, gain ? 1100 : 300); }, code); };
+  suite();
+}
+function cadreDefi(code, titre, consigne, astuce, corps) {
+  S.etat = 'defi'; entete(T2('Défi ', 'التحدي ') + NUMD[code] + '/6 · ' + titre);
+  vue(`<div class="carte defi"><h2>${titre}</h2><p class="intro">${consigne}</p>${corps}
+    <div id="fb"></div><div class="rang"><button class="mini" id="ind">${T2('💡 Indice', '💡 تلميح')}</button><button class="mini" id="pas">${T2('Passer', 'تخطَّ')}</button></div></div>`);
+  $('#ind').onclick = () => { poulpiDit(astuce); };
+}
+function terminerDefi(ok, expl, cb) {
+  document.querySelectorAll('#vue button, #vue select').forEach(b => { if (b.id !== 'sv') b.disabled = true; });
+  ok ? Sons.ok() : Sons.ko();
+  $('#fb').innerHTML = `<div class="msg ${ok ? 'ok' : 'ko'}">${esc(expl)} <b>${ok ? T2('★ Perle gagnée !', '★ لؤلؤة جديدة !') : T2('Pas de perle cette fois.', 'لا لؤلؤة هذه المرة.')}</b></div>`;
+  setTimeout(() => cb(ok), 1500);
+}
+function defiChoix(code, titre, consigne, astuce, question, choix, emojis, bon, expl) {
+  return cb => {
+    cadreDefi(code, titre, consigne, astuce, `<h3 class="q">${esc(question)}</h3><div class="choix ${emojis ? 'imgs' : ''}">${choix.map((c, i) => `<button class="ch" data-i="${i}">${emojis ? `<span class="em">${emojis[i]}</span>` : ''}${esc(c)}</button>`).join('')}</div>`);
+    $('#pas').onclick = () => terminerDefi(false, expl, cb);
+    document.querySelectorAll('.ch').forEach(b => b.onclick = () => {
+      const i = +b.dataset.i; document.querySelectorAll('.ch')[bon].classList.add('bon'); if (i !== bon) b.classList.add('mauvais');
+      terminerDefi(i === bon, expl, cb);
+    });
+  };
+}
+const EM = { poulpe: '🐙', huitre: '🦪', sole: '🐟', poisson: '🐠' };
+const DEFIS = {
+  qcm_images: (cb, code) => defiChoix(code, T2('QCM en images', 'اختيار بالصور'), T2('Clique sur la bonne image.', 'اضغط على الصورة الصحيحة.'),
+    T2('Pense à un poisson plat qui vit sur le sable.', 'فكّر في سمك مسطّح يعيش على الرمل.'),
+    T2('Quel produit de la mer a un corps aplati, avec les deux yeux du même côté ?', 'أيّ منتج بحري له جسم مسطّح وعيناه في الجهة نفسها ؟'),
+    [T2('Le poulpe', 'الأخطبوط'), T2("L'huître", 'المحار'), T2('La sole', 'سمك موسى'), T2('La sardine', 'السردين')], [EM.poulpe, EM.huitre, EM.sole, EM.poisson], 2,
+    T2('La sole est un poisson plat : ses deux yeux sont du même côté.', 'سمك موسى سمك مسطّح وعيناه في الجهة نفسها.'))(cb),
+  vrai_faux: (cb, code) => defiChoix(code, T2('Vrai ou faux', 'صح أم خطأ'), T2('Une seule réponse est correcte.', 'إجابة واحدة فقط صحيحة.'),
+    T2('Le poulpe est un animal très étonnant...', 'الأخطبوط حيوان مدهش جدا...'),
+    T2('Le poulpe a trois cœurs.', 'الأخطبوط له ثلاثة قلوب.'), [T2('Vrai', 'صحيح'), T2('Faux', 'خطأ')], null, 0,
+    T2('Vrai ! Le poulpe a trois cœurs et un sang bleu.', 'صحيح ! للأخطبوط ثلاثة قلوب ودمه أزرق.'))(cb),
+  qcm_final: (cb, code) => defiChoix(code, T2('QCM final', 'السؤال الأخير'), T2('Dernière perle : choisis la bonne réponse.', 'آخر لؤلؤة : اختر الجواب الصحيح.'),
+    T2("Pense à l'eau calme de la baie.", 'فكّر في مياه الخليج الهادئة.'),
+    T2('À Dakhla, les huîtres sont...', 'في الداخلة، المحار...'),
+    [T2('élevées dans la baie', 'يُربّى في الخليج'), T2('pêchées en haute mer au chalut', 'يُصطاد في أعالي البحار بالجرّافات'), T2('importées congelées', 'يُستورد مجمّدا')], null, 0,
+    T2('La baie de Dakhla, calme et riche en plancton, est réputée pour l’ostréiculture.', 'خليج الداخلة هادئ وغني بالعوالق، ومشهور بتربية المحار.'))(cb),
+  glisser: (cb, code) => {
+    const prods = [[T2('Huître', 'محار'), '🦪', 0], [T2('Poulpe', 'أخطبوط'), '🐙', 1], [T2('Sole', 'سمك موسى'), '🐟', 2]];
+    const orig = [T2('Élevée dans la baie de Dakhla', 'تُربّى في خليج الداخلة'), T2('Pêche artisanale en Atlantique', 'صيد تقليدي في الأطلسي'), T2("Fonds sableux de l'Atlantique", 'قيعان رملية في الأطلسي')];
+    const ordre = shuffle([0, 1, 2]); const place = {}; let sel = null;
+    cadreDefi(code, T2('Glisser-déposer', 'اسحب وأفلت'), T2('Touche un produit puis son origine, puis vérifie.', 'المس منتجًا ثم أصله ثم تحقّق.'),
+      T2("L'huître aime les eaux calmes ; la sole vit sur le sable.", 'المحار يحب المياه الهادئة، وسمك موسى يعيش على الرمل.'),
+      `<div class="paires"><div id="gp">${prods.map(p => `<button class="ch" data-p="${p[2]}"><span class="em">${p[1]}</span>${esc(p[0])}</button>`).join('')}</div>
+       <div id="go2">${ordre.map(o => `<button class="ch cible" data-o="${o}"><small>${esc(orig[o])}</small><b class="rep"></b></button>`).join('')}</div></div>
+       <button class="btn" id="vf">${T2('Vérifier', 'تحقّق')}</button>`);
+    const maj = () => {
+      document.querySelectorAll('#gp .ch').forEach(b => { const p = +b.dataset.p; b.classList.toggle('sel', sel === p); b.classList.toggle('pris', Object.values(place).includes(p)); });
+      document.querySelectorAll('.cible').forEach(b => { const o = +b.dataset.o; b.querySelector('.rep').textContent = place[o] !== undefined ? prods[place[o]][1] + ' ' + prods[place[o]][0] : ''; });
+    };
+    document.querySelectorAll('#gp .ch').forEach(b => b.onclick = () => { Sons.clic(); const p = +b.dataset.p; Object.keys(place).forEach(k => { if (place[k] === p) delete place[k]; }); sel = p; maj(); });
+    document.querySelectorAll('.cible').forEach(b => b.onclick = () => { if (sel === null) return; Sons.clic(); const o = +b.dataset.o; Object.keys(place).forEach(k => { if (place[k] === sel) delete place[k]; }); place[o] = sel; sel = null; maj(); });
+    $('#pas').onclick = () => terminerDefi(false, T2('Voici les bonnes origines.', 'هذه هي الأصول الصحيحة.'), cb);
+    $('#vf').onclick = () => {
+      if (Object.keys(place).length < 3) { poulpiDit(T2('Place les trois produits.', 'ضع المنتجات الثلاثة.')); return; }
+      const ok = [0, 1, 2].every(o => place[o] === o);
+      terminerDefi(ok, ok ? T2('Parfait : chaque produit est à sa place !', 'ممتاز : كل منتج في مكانه !') : T2('Certaines cartes sont mal placées.', 'بعض البطاقات في غير مكانها.'), cb);
+    };
+  },
+  qui_suis_je: (cb, code) => {
+    const ind = [T2("Je n'ai aucun os dans le corps.", 'ليس في جسمي أي عظم.'), T2('Je me cache dans les rochers et je change de couleur.', 'أختبئ بين الصخور وأغيّر لوني.'), T2("J'ai huit bras couverts de ventouses.", 'لي ثمانية أذرع مغطاة بالممصّات.')];
+    const rep = [[T2('Poulpe', 'أخطبوط'), '🐙'], [T2('Huître', 'محار'), '🦪'], [T2('Sole', 'سمك موسى'), '🐟'], [T2('Sardine', 'سردين'), '🐠']];
+    let vus = 1, rate = 0;
+    const expl = T2("C'était le poulpe, star de la pêche à Dakhla !", 'إنه الأخطبوط، نجم الصيد في الداخلة !');
+    cadreDefi(code, T2('Qui suis-je ?', 'من أنا ؟'), T2("Moins tu utilises d'indices, plus c'est fort !", 'كلما استعملت أدلة أقل كان ذلك أروع !'),
+      T2('Un animal mou qui se camoufle très bien.', 'حيوان رخو يتخفّى جيدا.'),
+      `<div id="indices"></div><div class="choix imgs">${rep.map((r, i) => `<button class="ch" data-i="${i}"><span class="em">${r[1]}</span>${esc(r[0])}</button>`).join('')}</div>`);
+    const aff = () => { $('#indices').innerHTML = ind.map((s, i) => `<div class="indice ${i < vus ? '' : 'cache'}">${T2('Indice ', 'الدليل ')}${i + 1} : ${i < vus ? esc(s) : '?'}</div>`).join(''); };
+    aff();
+    $('#pas').onclick = () => terminerDefi(false, expl, cb);
+    document.querySelectorAll('.ch').forEach(b => b.onclick = () => {
+      const i = +b.dataset.i;
+      if (i === 0) { b.classList.add('bon'); terminerDefi(true, expl, cb); return; }
+      b.classList.add('mauvais'); b.disabled = true; rate++; Sons.ko();
+      if (vus < 3) { vus++; aff(); poulpiDit(T2('Raté ! Voici un indice de plus.', 'خطأ ! إليك دليلا إضافيا.')); }
+      else terminerDefi(false, expl, cb);
+    });
+  },
+  compose: (cb, code) => {
+    const prods = [[T2('Huître', 'محار'), '🦪'], [T2('Poulpe', 'أخطبوط'), '🐙'], [T2('Sole', 'سمك موسى'), '🐟']];
+    const preps = [T2('Cru, au citron', 'نيئ مع الليمون'), T2('Grillé', 'مشوي'), T2('Poêlé au beurre', 'مقلي بالزبدة')];
+    const accord = (p, q) => (p === 0 && q === 0) || (p === 1 && q === 1) || (p === 2 && (q === 1 || q === 2));
+    let p = -1, q = -1, essais = 0;
+    cadreDefi(code, T2('Compose ton plat', 'ركّب طبقك'), T2('Associe un produit à sa meilleure préparation.', 'اربط منتجا بأفضل طريقة تحضير له.'),
+      T2('Certains produits se mangent crus, d’autres cuits.', 'بعض المنتجات تؤكل نيئة وبعضها مطبوخ.'),
+      `<b>${T2('1. Choisis un produit', '١. اختر منتجا')}</b><div class="choix imgs" id="cp">${prods.map((x, i) => `<button class="ch" data-i="${i}"><span class="em">${x[1]}</span>${esc(x[0])}</button>`).join('')}</div>
+       <b>${T2('2. Choisis une préparation', '٢. اختر طريقة التحضير')}</b><div class="choix" id="cq">${preps.map((x, i) => `<button class="ch" data-i="${i}">${esc(x)}</button>`).join('')}</div>
+       <button class="btn" id="vf">${T2('Servir le plat', 'قدّم الطبق')}</button>`);
+    const maj = () => { document.querySelectorAll('#cp .ch').forEach((b, i) => b.classList.toggle('sel', i === p)); document.querySelectorAll('#cq .ch').forEach((b, i) => b.classList.toggle('sel', i === q)); };
+    document.querySelectorAll('#cp .ch').forEach(b => b.onclick = () => { Sons.clic(); p = +b.dataset.i; maj(); });
+    document.querySelectorAll('#cq .ch').forEach(b => b.onclick = () => { Sons.clic(); q = +b.dataset.i; maj(); });
+    const astuce = T2('Les huîtres se dégustent crues, le poulpe se grille, la sole se poêle ou se grille.', 'المحار يؤكل نيئا، الأخطبوط يُشوى، وسمك موسى يُقلى أو يُشوى.');
+    $('#pas').onclick = () => terminerDefi(false, astuce, cb);
+    $('#vf').onclick = () => {
+      if (p < 0 || q < 0) return; essais++;
+      if (accord(p, q)) terminerDefi(true, T2('Délicieux : ' + prods[p][0] + ' · ' + preps[q] + ' est un classique de Dakhla !', 'لذيذ : ' + prods[p][0] + ' · ' + preps[q] + ' من أطباق الداخلة المعروفة !'), cb);
+      else if (essais >= 2) terminerDefi(false, astuce, cb);
+      else { poulpiDit(T2("Hmm, ce n'est pas l'accord idéal. Essaie encore !", 'همم، ليس التركيب الأمثل. حاول مجددا !')); p = -1; q = -1; maj(); Sons.ko(); }
+    };
+  }
+};
+
+/* ---------- Classement + fin ---------- */
+function rang(s) { return s >= 530 ? [T2('Maître des saveurs', 'سيد النكهات'), '👑'] : s >= 390 ? [T2('Expert de la mer', 'خبير البحر'), '🥇'] : [T2('Explorateur', 'مستكشف'), '🧭']; }
+function lireClass() { try { return JSON.parse(localStorage.getItem('dakhla_top') || '[]'); } catch (e) { return []; } }
+function ecrireClass(l) { try { localStorage.setItem('dakhla_top', JSON.stringify(l)); } catch (e) { } }
+function ecranFinal() {
+  S.etat = 'fin'; rafraichir = ecranFinal; entete(t('st_fini'));
+  if (!S.classe) {
+    const liste = lireClass(); liste.push({ p: S.pseudo, s: S.score, l: S.perles.size, d: new Date().toLocaleDateString() });
+    liste.sort((a, b) => b.s - a.s || b.l - a.l); ecrireClass(liste.slice(0, 20)); S.classe = true;
+  }
+  const r = rang(S.score), d = new Date(), dt = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
+  const nom = esc(S.pseudo), ini = esc((S.pseudo || '?').trim().charAt(0).toUpperCase());
+  const mrz1 = ('P<DKH<' + S.pseudo.toUpperCase().replace(/[^A-Z0-9]/g, '<')).padEnd(34, '<').slice(0, 34), mrz2 = ('SAVEURS<MER<' + d.getFullYear() + '<' + S.score).padEnd(34, '<').slice(0, 34);
+  Sons.final(); poulpiDit(f('g_fin', S.pseudo)); eclat(innerWidth / 2, 200);
+  vue(`<div class="passe"><div class="pg g1"><div class="ph"><span class="etoile">★</span><div><b>${T2('PASSEPORT', 'جواز السفر')}</b><small>${T2('VIRTUEL DE DAKHLA', 'الافتراضي للداخلة')}</small></div></div>
+    <div class="pid"><div class="rond">${ini}</div><div><small>${T2('NOM DU VISITEUR', 'اسم الزائر')}</small><b class="gr">${nom}</b><small>${T2('EXPÉRIENCE', 'التجربة')}</small><span>${T2('Parcours des saveurs de la mer', 'رحلة نكهات البحر')}</span></div></div>
+    <div class="pgrid"><div><small>${T2('SCORE FINAL', 'النتيجة النهائية')}</small><b>★ ${S.score} pts</b></div><div><small>${T2('TITRE', 'اللقب')}</small><b>${esc(r[0])}</b></div><div><small>DATE</small><b>${dt}</b></div><div><small>${T2('BADGES', 'الأوسمة')}</small><b>${S.badges.length} / 4</b></div></div>
+    <div class="mrz">${esc(mrz1)}<br>${esc(mrz2)}</div></div>
+    <div class="pg g2"><h4>${T2('VISAS & TAMPONS', 'التأشيرات والأختام')}</h4><div class="vis">${S.niveaux.map((x, i) => `<div>${medaille(i, i < S.badges.length, 50)}<small>${esc(tx(x.Badge))}</small></div>`).join('')}</div>
+    <h4 class="b2">${T2('RÉCOMPENSES DÉBLOQUÉES', 'المكافآت المفتوحة')}</h4><ul class="rl">${S.niveaux.slice(0, S.badges.length).map(x => `<li>★ ${esc(tx(x.RecTitre))}</li>`).join('')}</ul>
+    <div class="tampon"><b>${esc(r[0]).toUpperCase()}</b><small>DAKHLA · ${d.getFullYear()}</small></div></div></div>
+    <p class="orient">${T2('Votre découverte numérique est terminée ! Prolongez maintenant votre expérience en découvrant les saveurs de la mer dans un restaurant spécialisé à Dakhla.', 'انتهى اكتشافك الرقمي! أكمل الآن تجربتك باكتشاف نكهات البحر في مطعم متخصص في الداخلة.')}</p>
+    <div class="actions row2"><button class="btn" id="cl">${T2('🏆 Classement', '🏆 الترتيب')}</button><button class="btn or" id="rj">${t('btn_rejouer')}</button></div>`);
+  $('#cl').onclick = () => { Sons.clic(); ecranClassement(); };
+  $('#rj').onclick = () => { Sons.clic(); S.classe = false; ecranAccueil(); };
+}
+function ecranClassement() {
+  S.etat = 'classement'; rafraichir = ecranClassement; entete(t('st_fini'));
+  const liste = lireClass(), top = liste.slice(0, 5), r = rang(S.score);
+  vue(`<div class="carte clas"><h2 class="tq c">${T2('Classement des meilleurs joueurs', 'ترتيب أفضل اللاعبين')}</h2>
+    <div class="monrang"><b>${T2('Ton rang : ', 'رتبتك : ')}${esc(r[0])}</b><span>${esc(S.pseudo)} · Score : ${S.score} · ${T2('Perles', 'لآلئ')} : ${S.perles.size} / 6</span></div>
+    ${top.map((x, i) => `<div class="lt ${x.p === S.pseudo && x.s === S.score ? 'moi' : ''}"><span class="pos p${i + 1}">${i + 1}</span><span class="np">${esc(x.p)}</span><span class="sc2">${x.s} pts</span><span>·</span><span>${x.l} / 6</span></div>`).join('')}
+    <div class="actions"><button class="btn" id="bk">${T2('← Passeport', '← جواز السفر')}</button><button class="btn or" id="rj">${t('btn_rejouer')}</button></div></div>`);
+  $('#bk').onclick = () => { Sons.clic(); ecranFinal(); };
+  $('#rj').onclick = () => { Sons.clic(); S.classe = false; ecranAccueil(); };
+}
+
+/* ---------- Décor : bulles et poissons ---------- */
+(function () {
+  const c = $('#bg'), g = c.getContext('2d'); let W = 0, H = 0;
+  const rs = () => { W = c.width = innerWidth; H = c.height = innerHeight; }; rs(); addEventListener('resize', rs);
+  const bulles = Array.from({ length: 26 }, () => ({ x: Math.random() * 900, y: Math.random() * 900, r: 3 + Math.random() * 10, v: 0.3 + Math.random() * 0.9, ph: Math.random() * 6 }));
+  const poissons = Array.from({ length: 5 }, () => ({ x: Math.random() * 900, y: 100 + Math.random() * 600, v: 0.4 + Math.random(), s: 14 + Math.random() * 18, c: ['rgba(120,200,230,.28)', 'rgba(250,190,90,.28)', 'rgba(190,140,220,.28)'][Math.floor(Math.random() * 3)] }));
+  let tt = 0;
+  (function boucle() {
+    tt += 0.03; g.clearRect(0, 0, W, H);
+    poissons.forEach(p => {
+      p.x += p.v; if (p.x > W + 80) { p.x = -80; p.y = 100 + Math.random() * Math.max(100, H - 200); }
+      const y = p.y + Math.sin(tt + p.x / 40) * 8; g.fillStyle = p.c;
+      g.beginPath(); g.ellipse(p.x, y, p.s, p.s * 0.45, 0, 0, 7); g.fill();
+      g.beginPath(); g.moveTo(p.x - p.s * 0.9, y); g.lineTo(p.x - p.s * 1.6, y - p.s * 0.5); g.lineTo(p.x - p.s * 1.6, y + p.s * 0.5); g.fill();
+    });
+    bulles.forEach(b => {
+      b.y -= b.v; b.x += Math.sin(tt * 2 + b.ph) * 0.3; if (b.y < -20) { b.y = H + 20; b.x = Math.random() * W; }
+      g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1.5; g.beginPath(); g.arc(b.x, b.y, b.r, 0, 7); g.stroke();
+      g.fillStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.arc(b.x - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.3, 0, 7); g.fill();
+    });
+    requestAnimationFrame(boucle);
+  })();
+})();
+
+/* ---------- Éclat doré ---------- */
+const fxC = $('#fx'), fxG = fxC.getContext('2d'); let parts = [], fxOn = false;
+function eclat(x, y) {
+  fxC.width = innerWidth; fxC.height = innerHeight;
+  for (let i = 0; i < 40; i++) { const a = Math.random() * 6.28, v = 2 + Math.random() * 5; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, vie: 30 + Math.random() * 16, r: 2 + Math.random() * 3, age: 0 }); }
+  if (!fxOn) { fxOn = true; requestAnimationFrame(fxBoucle); }
+}
+function fxBoucle() {
+  fxG.clearRect(0, 0, fxC.width, fxC.height);
+  parts.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.vy += 0.18; p.vx *= 0.985; p.vie--; p.age++;
+    fxG.fillStyle = `rgba(255,214,80,${Math.max(0, p.vie / 40)})`; fxG.beginPath(); fxG.arc(p.x, p.y, p.r, 0, 7); fxG.fill();
+  });
+  parts = parts.filter(p => p.vie > 0);
+  if (parts.length) requestAnimationFrame(fxBoucle); else { fxOn = false; fxG.clearRect(0, 0, fxC.width, fxC.height); }
+}
+
+/* ---------- Démarrage ---------- */
+$('#btnLang').onclick = basculerLangue;
+$('#btnSon').onclick = () => { muet = !muet; $('#btnSon').textContent = muet ? '🔇' : '🔊'; if (!muet) Sons.clic(); };
+document.addEventListener('click', e => { if (e.target.closest('.mas-click')) poulpiDit(T2('Je suis Poulpi, ton ami ! Réponds bien pour gagner des perles.', 'أنا بولبي، صديقك ! أجب جيدًا لتربح اللآلئ.')); });
+majPerles(); appliquerLangue(); ecranAccueil();
+</script></body></html>
